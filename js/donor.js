@@ -507,7 +507,7 @@
             <span class="badge ${trust.badgeCls}" style="margin-left:6px;">${trust.category} (${trust.trustScore} Points)</span>
             <span style="font-size:0.82rem; color:var(--text-secondary); margin-left:8px;">Successful Deliveries: <strong>${trust.successCount}</strong></span>
           </div>
-          ${trust.category === 'NEW' ? `<span class="badge badge-yellow">New User Limit: Max 5 Kg &bull; 1/day</span>` : ''}
+          ${trust.category === 'TRUSTED' ? `<span class="badge badge-green">🌿 Zero-Waste Bulk Donor • No Kg Limit</span>` : `<span class="badge badge-green">🌿 No Quantity Limit • 50kg+ Welcome</span>`}
         </div>
       `;
     }
@@ -629,29 +629,28 @@
 
     const params = new URLSearchParams(window.location.search);
     const editId = params.get('edit');
-    renderDashboardChrome(user, 'add-donation', editId ? 'Edit Donation' : 'Donate Food (+ Camera Check)');
+    renderDashboardChrome(user, 'add-donation', editId ? 'Edit Donation' : 'Donate Food');
 
     const trust = getUserTrustInfo(user);
-    const isNewUser = trust.category === 'NEW' && user.role !== 'volunteer_helper';
     const limitBanner = document.getElementById('new-user-limit-banner');
-    if (limitBanner && isNewUser) {
-      const rulesTxt = (global.FoodWiseI18n && global.FoodWiseI18n.t)
-        ? global.FoodWiseI18n.t('new_donor_rules')
-        : 'NEW Donor Verification Rules: Max 5 Kg per donation • Max 1 donation/day for first 3 donations • Food Photo + Location Photo + NGO Call Verification required.';
+    if (limitBanner) {
+      const tr = (k, fb) => (global.FoodWiseI18n && global.FoodWiseI18n.t) ? global.FoodWiseI18n.t(k) : fb;
       limitBanner.innerHTML = `
-        <div class="alert alert-warning">
-          <span>🛡️</span>
-          <div>
-            <strong data-i18n="new_donor_rules">${escapeHTML(rulesTxt)}</strong>
-            <span class="badge badge-yellow" style="margin-left:6px;">${trust.category} • ${trust.trustScore} pts</span>
+        <div class="alert alert-success" style="flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; flex-wrap:wrap; gap:8px;">
+            <strong data-i18n="donor_rules_title">${escapeHTML(tr('donor_rules_title', '🌿 Donor Rules - No Waste'))}</strong>
+            <span class="badge badge-green">${trust.category} • ${trust.trustScore} pts</span>
+          </div>
+          <div style="font-size:0.83rem; line-height:1.5;" data-i18n="donor_rules_body">
+            ${escapeHTML(tr('donor_rules_body', 'No quantity limit (50kg+ allowed & bulk split across multiple orphanages) • Enter correct food details • Prepared before 5:00 PM • Keep phone ON for NGO verification call (live location shared only after accept) • Pack food ready & cancel early if unavailable • Verified via Pickup OTP, Receiver OTP & Trust Score.'))}
           </div>
         </div>
       `;
     }
 
     const locTag = document.getElementById('loc-photo-req-tag');
-    if (locTag && !isNewUser) {
-      locTag.textContent = 'Optional for Regular/Trusted';
+    if (locTag) {
+      locTag.textContent = 'Optional';
       locTag.className = 'badge badge-green';
     }
 
@@ -1111,20 +1110,7 @@
         return flagInvalidField(deadlineEl, 'Pickup deadline must be a future time today before 9:00 PM.', false);
       }
 
-      // Enforce New User Scam Guard limits (Max 5 Kg, Max 1 donation/day for first 3 donations)
-      if (!editingDon && isNewUser) {
-        const kg = Number(qtyEl.value);
-        if (kg > 5) {
-          return flagInvalidField(qtyEl, 'New User Verification Limit: Maximum 5 Kg allowed per donation until you complete 3 verified deliveries.', false);
-        }
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const currentDb = FoodWiseStorage.getDB();
-        const myTodayCount = currentDb.donations.filter(d => d.donorId === user.id && String(d.createdAt || '').slice(0, 10) === todayStr).length;
-        if (myTodayCount >= 1) {
-          showPopup('New User Limit: Maximum 1 donation per day allowed for your first 3 donations.', 'Daily Limit Reached', 'error');
-          return false;
-        }
-      }
+      // No quantity or daily donation limits (50kg+ allowed — scam prevention uses OTP & post-delivery Trust Score)
       return true;
     }
 
@@ -1221,14 +1207,6 @@
         return;
       }
       if (!validateStep1Fields()) return;
-      if (isNewUser && !currentImageData) {
-        showPopup('New User Verification: Please capture or upload a Food Photo before submitting.', 'Food Photo Required', 'error');
-        return;
-      }
-      if (isNewUser && !currentLocationImageData) {
-        showPopup('New User Verification: Please upload a Pickup Location / Kitchen Photo before submitting.', 'Location Photo Required', 'error');
-        return;
-      }
       if (!humanSafeChk.checked) {
         showPopup('Please tick: "I have personally checked this food and it is safe."', 'Human Verification Required', 'error');
         return;
@@ -1278,9 +1256,11 @@
         const vols = freshDb.volunteers && freshDb.volunteers.length > 0 ? freshDb.volunteers : [{ name: 'Arjun', phone: '9811122001' }];
         const vol = vols[ngoIdx % vols.length];
         const matchedRec = nearbyRecs[0] ? nearbyRecs[0].org : null;
+        const isBulkSplit = Number(payload.quantityKg) >= 20 && nearbyRecs.length > 1;
+        const splitNames = isBulkSplit ? nearbyRecs.slice(0, 3).map(r => r.org.organizationName) : [];
 
         const deadlineClock = new Date(payload.pickupDeadline).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
-        const smsText = `New Food Donation! ${payload.quantityKg}kg ${payload.foodName} (${payload.servings} servings), ${payload.area || payload.city} ${payload.pincode}, Donor: ${payload.donorName}, Pickup before ${deadlineClock}. Reply YES after call.`;
+        const smsText = `New Food Donation! ${payload.quantityKg}kg ${payload.foodName} (${payload.servings} servings)${isBulkSplit ? ' [Bulk Split to ' + splitNames.join(', ') + ']' : ''}, ${payload.area || payload.city} ${payload.pincode}, Donor: ${payload.donorName}, Pickup before ${deadlineClock}. Reply YES after call.`;
         const msgId = FoodWiseStorage.generateId('msg');
 
         const donRef = freshDb.donations.find(d => d.id === payload.id);
@@ -1295,7 +1275,7 @@
           donRef.trackingStage = 0;
           if (matchedRec) {
             donRef.matchedReceiverId = matchedRec.id;
-            donRef.matchedReceiverName = matchedRec.organizationName;
+            donRef.matchedReceiverName = isBulkSplit ? splitNames.join(' + ') : matchedRec.organizationName;
           }
           donRef.statusHistory.push({
             status: 'Message Sent - Waiting NGO Call',
@@ -1342,7 +1322,8 @@
             <span>📞</span>
             <div>
               <strong>📞 NGO is calling you for verification... Please pick up call</strong><br>
-              <span style="font-size:0.82rem;">🔒 Privacy Protection: Your live GPS location is <strong>NOT shared</strong> until you answer the verification call${isNewUser ? ' (Compulsory for New Users)' : ''}.</span>
+              <span style="font-size:0.82rem;">🔒 Privacy Protection: Your live GPS location is <strong>NOT shared</strong> until NGO calls &amp; accepts.</span>
+              ${isBulkSplit ? `<br><span style="font-size:0.82rem; color:#15803d;"><strong>🍱 Bulk Food Split:</strong> Sharing ${payload.quantityKg}kg across ${escapeHTML(splitNames.join(', '))}</span>` : ''}
             </div>
           </div>
 
@@ -1644,7 +1625,6 @@
         mobileScanBanner.innerHTML = `<span>📱</span><div><strong>${escapeHTML(summaryMsg)}</strong></div>`;
       }
       showPopup(summaryMsg, 'Mobile Scan Received', score >= 70 ? 'success' : 'warning');
-      showToast(summaryMsg);
     }
 
     if (mobileQrBtn) {

@@ -97,38 +97,36 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  // Global showPopup() for all validation & alert popups
-  function showPopup(message, title = 'Notice', type = 'error') {
-    let modal = document.getElementById('fw-global-popup');
-    if (!modal) {
-      const div = document.createElement('div');
-      div.innerHTML = `
-        <div class="modal-backdrop" id="fw-global-popup" style="z-index:5000;">
-          <div class="modal-dialog" style="max-width:430px;">
-            <div class="modal-header">
-              <h3 id="fw-popup-title">Notice</h3>
-              <button type="button" class="modal-close" id="fw-popup-close-x">&times;</button>
-            </div>
-            <div id="fw-popup-body" class="alert" style="margin-bottom:8px;"></div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-primary" id="fw-popup-ok">OK</button>
-            </div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(div);
-      modal = document.getElementById('fw-global-popup');
-      document.getElementById('fw-popup-close-x').addEventListener('click', () => modal.classList.remove('open'));
-      document.getElementById('fw-popup-ok').addEventListener('click', () => modal.classList.remove('open'));
-      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  // Chrome-style small floating top-right toast for all alerts & notifications (auto close 5s)
+  function showToast(message, type = 'success', title = '') {
+    let container = document.getElementById('fw-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'fw-toast-container';
+      container.className = 'toast-container';
+      document.body.appendChild(container);
     }
-    const titleEl = document.getElementById('fw-popup-title');
-    const bodyEl = document.getElementById('fw-popup-body');
-    const icon = type === 'error' ? '🚫' : type === 'warning' ? '⚠️' : type === 'success' ? '✅' : 'ℹ️';
-    titleEl.textContent = `${icon} ${title}`;
-    bodyEl.className = `alert ${type === 'error' ? 'alert-danger' : type === 'warning' ? 'alert-warning' : type === 'success' ? 'alert-success' : 'alert-info'}`;
-    bodyEl.textContent = message;
-    modal.classList.add('open');
+    const toast = document.createElement('div');
+    const icon = type === 'error' ? '🚫' : type === 'warning' ? '⚠️' : type === 'info' ? 'ℹ️' : '✅';
+    toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'warning' ? 'toast-warning' : ''}`;
+    toast.innerHTML = `
+      <span style="font-size:1.15rem; flex-shrink:0;">${icon}</span>
+      <div style="flex:1; line-height:1.4;">
+        ${title ? `<div style="font-weight:700; font-size:0.84rem; margin-bottom:2px;">${escapeHTML(title)}</div>` : ''}
+        <div style="font-size:0.83rem;">${escapeHTML(message)}</div>
+      </div>
+      <button type="button" onclick="this.parentElement.remove()" style="background:transparent; border:none; color:#64748b; font-size:1.05rem; cursor:pointer; line-height:1;">&times;</button>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 5000);
+  }
+
+  function showPopup(message, title = 'Notice', type = 'error') {
+    showToast(message, type, title);
   }
 
   function flagInvalidField(el, popupMessage, clearVal = true) {
@@ -172,6 +170,25 @@
     const val = (el ? el.value : '').trim();
     if (!EMAIL_REGEX.test(val)) {
       return flagInvalidField(el, 'Enter Correct and Accurate Email ID. Example: name@gmail.com', false);
+    }
+    return true;
+  }
+
+  function checkPasswordStrength(pwd) {
+    const val = String(pwd || '');
+    return {
+      len: val.length >= 8,
+      letter: /[A-Za-z]/.test(val),
+      num: /[0-9]/.test(val),
+      underscore: /_/.test(val)
+    };
+  }
+
+  function validateStrongPassword(el) {
+    const val = el ? String(el.value || '') : '';
+    const r = checkPasswordStrength(val);
+    if (!r.len || !r.letter || !r.num || !r.underscore) {
+      return flagInvalidField(el, 'Strong password needed: Words + Number + Underscore. Example Rithik_123', false);
     }
     return true;
   }
@@ -254,25 +271,6 @@
     return hrs > 0 ? { text: `Expires in ${hrs}h ${mins}m`, cls } : { text: `Expires in ${mins}m`, cls: 'urgent' };
   }
 
-  function showToast(message, type = 'success') {
-    let container = document.getElementById('fw-toast-container');
-    if (!container) {
-      container = document.createElement('div');
-      container.id = 'fw-toast-container';
-      container.className = 'toast-container';
-      document.body.appendChild(container);
-    }
-    const toast = document.createElement('div');
-    toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'warning' ? 'toast-warning' : ''}`;
-    toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
-    container.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transition = 'opacity 0.25s ease';
-      setTimeout(() => toast.remove(), 260);
-    }, 3400);
-  }
-
   function triggerInstallApp() {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
@@ -348,12 +346,12 @@
     const menus = {
       donor: [
         { label: tr('nav_my_page', 'My Page'), icon: '📊', href: base + 'donor/dashboard.html' + viewSuffix, key: 'dashboard' },
-        { label: tr('nav_add_don', 'Add Donation (+Camera)'), icon: '➕', href: base + 'donor/add-donation.html' + viewSuffix, key: 'add-donation' },
-        { label: tr('nav_cam_check', 'Camera Check'), icon: '📷', href: base + 'donor/camera-check.html' + viewSuffix, key: 'camera-check' },
-        { label: tr('nav_my_don', 'My Donations'), icon: '🍱', href: base + 'donor/my-donations.html' + viewSuffix, key: 'my-donations' }
+        { label: tr('nav_add_don', 'Add Donation'), icon: '➕', href: base + 'donor/add-donation.html' + viewSuffix, key: 'add-donation' },
+        { label: tr('nav_my_don', 'My Donations'), icon: '🍱', href: base + 'donor/my-donations.html' + viewSuffix, key: 'my-donations' },
+        { label: tr('nav_tracking', 'Tracking'), icon: '🛵', href: base + 'tracking.html' + viewSuffix, key: 'tracking' }
       ],
       volunteer_helper: [
-        { label: tr('nav_add_don', 'Add Donation (+Camera)'), icon: '🙋', href: base + 'donor/add-donation.html', key: 'add-donation' },
+        { label: tr('nav_add_don', 'Add Donation'), icon: '🙋', href: base + 'donor/add-donation.html', key: 'add-donation' },
         { label: tr('nav_my_don', 'My Donations'), icon: '🍱', href: base + 'donor/my-donations.html', key: 'my-donations' },
         { label: tr('nav_my_page', 'My Page'), icon: '📊', href: base + 'donor/dashboard.html', key: 'dashboard' }
       ],
@@ -533,7 +531,7 @@
       base + 'admin/users.html';
 
     const trackingHref =
-      (displayRole === 'donor' || displayRole === 'volunteer_helper') ? base + 'donor/camera-check.html' + (viewOnly ? '?viewAs=admin' : '') :
+      (displayRole === 'donor' || displayRole === 'volunteer_helper') ? base + 'tracking.html' + (viewOnly ? '?viewAs=admin' : '') :
       displayRole === 'receiver' ? base + 'receiver/my-requests.html' + (viewOnly ? '?viewAs=admin' : '') :
       displayRole === 'ngo' ? base + 'ngo/pickup-tracking.html' + (viewOnly ? '?viewAs=admin' : '') :
       base + 'admin/reports.html';
@@ -542,7 +540,7 @@
       <a href="${base}index.html" class="bottom-nav-item"><span class="bnav-icon">🏠</span><span>${escapeHTML(tr('nav_home', 'Home'))}</span></a>
       <a href="${donationsHref}" class="bottom-nav-item"><span class="bnav-icon">🍱</span><span>${escapeHTML(tr('nav_donations', 'Donations'))}</span></a>
       <a href="${centerAddHref}" class="bottom-nav-item center-fab"><span class="fab-circle">+</span><span>${escapeHTML(tr('nav_add', 'Add'))}</span></a>
-      <a href="${trackingHref}" class="bottom-nav-item"><span class="bnav-icon">${displayRole === 'donor' ? '📷' : '🚚'}</span><span>${escapeHTML(displayRole === 'donor' ? tr('nav_camera', 'Camera') : tr('nav_tracking', 'Tracking'))}</span></a>
+      <a href="${trackingHref}" class="bottom-nav-item"><span class="bnav-icon">${displayRole === 'donor' ? '🛵' : '🚚'}</span><span>${escapeHTML(tr('nav_tracking', 'Tracking'))}</span></a>
       <button type="button" class="bottom-nav-item" id="bnav-profile-btn"><span class="bnav-icon">👤</span><span>${escapeHTML(tr('nav_profile', 'Profile'))}</span></button>
     `;
 
@@ -719,21 +717,7 @@
   }
 
   function showSmsAlertPopup(headerLabel, bodyText) {
-    const existing = document.getElementById('fw-sms-otp-toast');
-    if (existing) existing.remove();
-    const toast = document.createElement('div');
-    toast.id = 'fw-sms-otp-toast';
-    toast.className = 'sms-otp-toast';
-    toast.innerHTML = `
-      <div class="sms-icon">📩</div>
-      <div class="sms-body">
-        <div style="font-weight:700; color:#86efac; margin-bottom:2px;">${escapeHTML(headerLabel)}</div>
-        <div>${escapeHTML(bodyText)}</div>
-      </div>
-      <button type="button" onclick="this.parentElement.remove()" style="background:transparent; border:none; color:#94a3b8; font-size:1.1rem; cursor:pointer;">&times;</button>
-    `;
-    document.body.appendChild(toast);
-    setTimeout(() => { if (toast.parentElement) toast.remove(); }, 9500);
+    showToast(bodyText, 'success', headerLabel);
   }
 
   function init3DGameInteractions() {
@@ -809,6 +793,8 @@
     validatePositiveNumber,
     validateEmailField,
     validatePhoneField,
+    checkPasswordStrength,
+    validateStrongPassword,
     getUserTrustInfo,
     getStatusBadgeClass,
     renderStatusBadge,

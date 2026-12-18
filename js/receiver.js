@@ -62,7 +62,7 @@
     }
 
     FoodWiseStorage.saveDB(db);
-    showToast(isAnimalFlow ? 'Animal Shelter Receipt Confirmed!' : 'Receipt confirmed! Donor earned +20 Trust Score.');
+    showToast(isAnimalFlow ? 'Animal Shelter Receipt Confirmed!' : '✅ Your food has been delivered successfully');
     if (typeof onDone === 'function') onDone();
   }
 

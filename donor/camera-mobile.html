@@ -87,8 +87,9 @@
     </div>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="../firebase-config.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/firebase-config.js"></script>
@@ -269,9 +270,14 @@
           imageData: finalImg,
           time: new Date().toISOString()
         };
-        await FoodWiseFirebase.writeMobileScan(sessionId, payload);
-        resBox.innerHTML = `<div class="alert alert-success">✅ <strong>Scan Sent to Laptop!</strong><br>Freshness Ranking: ${evalData.freshnessScore}/100 - ${evalData.ranking} - Suitable for Orphans: ${evalData.suitableForOrphans}</div>`;
-        FoodWiseApp.showToast('Mobile scan synced to laptop!');
+        const res = await FoodWiseFirebase.writeMobileScan(sessionId, payload);
+        if (!res.ok) {
+          resBox.innerHTML = `<div class="alert alert-danger">🚫 Could not sync to Firebase (${res.reason}). Check Firebase Database rules &amp; config.</div>`;
+          FoodWiseApp.showToast('Firebase sync failed: ' + res.reason, 'error');
+          return;
+        }
+        resBox.innerHTML = `<div class="alert alert-success">✅ <strong>Scan Sent to Laptop!</strong><br>Freshness ${evalData.freshnessScore}/100 ${evalData.ranking} - Suitable for Orphans: ${evalData.suitableForOrphans}</div>`;
+        FoodWiseApp.showToast(`Scan Sent: ${evalData.freshnessScore}/100 ${evalData.ranking}`, 'success');
       });
 
       window.addEventListener('beforeunload', stopCam);

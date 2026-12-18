@@ -1,5 +1,5 @@
-/* ==========================================================================
-   FoodWise — localStorage Data Layer & Seed Engine (v7 - All-India 416 Places)
+﻿/* ==========================================================================
+   FoodWise â€” localStorage Data Layer & Seed Engine (v7 - All-India 416 Places)
    Key: foodwise_db
    ========================================================================== */
 
@@ -11,7 +11,7 @@
   const CAMERA_DRAFT_KEY = 'foodwise_camera_draft';
   const PINCODE_CACHE_KEY = 'foodwise_pincode_cache';
   const VOICE_PREFILL_KEY = 'foodwise_voice_prefill';
-  const DB_VERSION = 8;
+  const DB_VERSION = 9;
 
   function hoursFromNow(hours) {
     return new Date(Date.now() + hours * 3600 * 1000).toISOString();
@@ -306,7 +306,7 @@
         id: 'receiver_' + (idx + 1),
         fullName: s[12],
         email: s[13],
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: s[10],
         role: 'receiver',
         receiverCategory: 'human',
@@ -338,7 +338,7 @@
         id: 'animal_' + (idx + 1),
         fullName: s[12],
         email: s[13],
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: s[10],
         role: 'receiver',
         receiverCategory: 'animal',
@@ -374,7 +374,7 @@
         id: 'donor_1',
         fullName: 'Vikram Mehta',
         email: 'donor@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9845011223',
         role: 'donor',
         organizationName: 'GreenLeaf Grand Hotel',
@@ -398,7 +398,7 @@
         id: 'donor_2',
         fullName: 'Ananya Rao',
         email: 'ananya.bakery@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9845122334',
         role: 'donor',
         organizationName: 'Crust & Crumb Bakery',
@@ -422,7 +422,7 @@
         id: 'donor_3',
         fullName: 'Karthik Gowda',
         email: 'karthik.events@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9900133445',
         role: 'donor',
         organizationName: 'Royal Heritage Convention',
@@ -446,7 +446,7 @@
         id: 'donor_4',
         fullName: 'Suresh Patil',
         email: 'suresh.spice@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9740044556',
         role: 'donor',
         organizationName: 'Hoysala Heritage Kitchen',
@@ -470,7 +470,7 @@
         id: 'vol_helper_1',
         fullName: 'Lakshmi ASHA Worker',
         email: 'asha@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9845990011',
         role: 'volunteer_helper',
         organizationName: 'Halebidu Anganwadi & ASHA Team',
@@ -494,7 +494,7 @@
         id: 'ngo_1',
         fullName: 'Neha Sharma',
         email: 'ngo@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9980088990',
         role: 'ngo',
         organizationName: 'FeedForward Bengaluru NGO',
@@ -518,7 +518,7 @@
         id: 'ngo_2',
         fullName: 'Prakash Hegde',
         email: 'mysurufoodrescue@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9980199001',
         role: 'ngo',
         organizationName: 'Mysuru Food Rescue Trust',
@@ -542,7 +542,7 @@
         id: 'ngo_3',
         fullName: 'Deepak Hoysala',
         email: 'hassanseva@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9448899002',
         role: 'ngo',
         organizationName: 'Hassan & Halebidu Seva NGO',
@@ -566,7 +566,7 @@
         id: 'ngo_4',
         fullName: 'Suresh Gowda',
         email: 'yelahankacare@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9845664099',
         role: 'ngo',
         organizationName: 'Yelahanka Annadaana NGO',
@@ -590,7 +590,7 @@
         id: 'ngo_5',
         fullName: 'Kavitha Mandya',
         email: 'mandyango@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9845401999',
         role: 'ngo',
         organizationName: 'Mandya Seva Sangha NGO',
@@ -614,7 +614,7 @@
         id: 'ngo_6',
         fullName: 'Karthikeyan R',
         email: 'chennaingo@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9840060999',
         role: 'ngo',
         organizationName: 'Chennai Anna Seva NGO',
@@ -638,7 +638,7 @@
         id: 'ngo_7',
         fullName: 'Sneha Kulkarni',
         email: 'mumbaingo@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9820040999',
         role: 'ngo',
         organizationName: 'Mumbai Roti Bank NGO',
@@ -662,7 +662,7 @@
         id: 'admin_1',
         fullName: 'Dr Aarav Nair',
         email: 'admin@foodwise.demo',
-        password: 'demo123',
+        password: 'FoodWise_2026',
         phone: '9000010000',
         role: 'admin',
         organizationName: 'FoodWise Operations HQ',
@@ -1421,3 +1421,4 @@
     generateId
   };
 })(window);
+

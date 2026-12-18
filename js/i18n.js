@@ -160,7 +160,9 @@
       lbl_landmark: 'Landmark',
       btn_cont_cam: 'Continue to Step 2: Check Food with Camera →',
       btn_cancel: 'Cancel',
-      new_donor_rules: 'NEW Donor Verification Rules: Max 5 Kg per donation • Max 1 donation/day for first 3 donations • Food Photo + Location Photo + NGO Call Verification required.',
+      new_donor_rules: 'Donor Rules - No Waste: No quantity limit (50kg+ allowed) • Prepared before 5 PM • Answer NGO call • OTP & Trust Score verified.',
+      donor_rules_title: '🌿 Donor Rules - No Waste',
+      donor_rules_body: 'No quantity limit (50kg+ allowed & bulk split across multiple orphanages) • Enter correct food details • Prepared before 5:00 PM • Keep phone ON for NGO verification call (live location shared only after accept) • Pack food ready & cancel early if unavailable • Verified via Pickup OTP, Receiver OTP & Trust Score.',
       footer_disclaimer: 'AI is for reference. Final decision by Human Verification.',
       footer_refs: 'References (2,27,790+ AI Photos)',
       voice_fab: 'Voice',
@@ -174,8 +176,9 @@
       voice_don_ask_kg: 'How many kg of food do you have?',
       voice_don_ask_prep: 'What time was the food prepared? Before 5 PM only.',
       voice_don_prep_late: 'Prepared time must be before 5 PM only. Say an earlier time.',
-      voice_don_ask_loc: 'What is your pincode and pickup location?',
+      voice_don_ask_loc: 'What is your pincode?',
       voice_don_confirm: 'Details filled! Shall I submit? Say Yes.',
+      voice_err_neg: 'Only positive numbers allowed. Say a number like 5.',
       voice_submitted: 'Submitted successfully! Thank you.'
     },
     kn: {
@@ -281,7 +284,9 @@
       lbl_landmark: 'ಗುರುತು ಸ್ಥಳ (Landmark)',
       btn_cont_cam: 'ಹಂತ 2ಕ್ಕೆ ಮುಂದುವರಿಯಿರಿ: ಕ್ಯಾಮೆರಾ ಪರೀಕ್ಷೆ →',
       btn_cancel: 'ರದ್ದುಮಾಡಿ',
-      new_donor_rules: 'ಹೊಸ ದಾನಿ ಪರಿಶೀಲನೆ ನಿಯಮಗಳು: ಗರಿಷ್ಠ 5 ಕೆಜಿ • ದಿನಕ್ಕೆ 1 ದಾನ • ಆಹಾರ ಫೋಟೋ + ಸ್ಥಳ ಫೋಟೋ + NGO ಕರೆ ಪರಿಶೀಲನೆ ಕಡ್ಡಾಯ.',
+      new_donor_rules: 'ದಾನಿ ನಿಯಮಗಳು - ಆಹಾರ ವ್ಯರ್ಥವಿಲ್ಲ: ಪ್ರಮಾಣ ಮಿತಿ ಇಲ್ಲ (50 ಕೆಜಿ+ ಅನುಮತಿ) • ಸಂಜೆ 5 ಒಳಗೆ ತಯಾರಿ • ಕರೆ ಸ್ವೀಕರಿಸಿ • OTP ಸುರಕ್ಷತೆ.',
+      donor_rules_title: '🌿 ದಾನಿ ನಿಯಮಗಳು - ಶೂನ್ಯ ವ್ಯರ್ಥ (No Waste)',
+      donor_rules_body: 'ಪ್ರಮಾಣ ಮಿತಿ ಇಲ್ಲ (50 ಕೆಜಿ+ ಆಹಾರವನ್ನು ಹಲವು ಅನಾಥಾಶ್ರಮಗಳಿಗೆ ಹಂಚಲಾಗುತ್ತದೆ) • ಸರಿಯಾದ ವಿವರ ನೀಡಿ • ಸಂಜೆ 5:00 ಒಳಗೆ ತಯಾರಿಸಿರಬೇಕು • NGO ಕರೆ ಸ್ವೀಕರಿಸಿ (ಸ್ವೀಕಾರದ ನಂತರವೇ ಲೈವ್ ಸ್ಥಳ ಹಂಚಿಕೆ) • ಪಿಕಪ್ OTP ಮತ್ತು ಟ್ರಸ್ಟ್ ಸ್ಕೋರ್ ರಕ್ಷಣೆ.',
       footer_disclaimer: 'AI ಉಲ್ಲೇಖಕ್ಕಾಗಿ ಮಾತ್ರ. ಅಂತಿಮ ನಿರ್ಧಾರ ಮಾನವ ಪರಿಶೀಲನೆಯಿಂದ.',
       footer_refs: 'ಉಲ್ಲೇಖಗಳು (2,27,790+ AI ಫೋಟೋಗಳು)',
       voice_fab: 'ಮಾತನಾಡಿ',
@@ -293,10 +298,11 @@
       voice_rec_confirm: 'ವಿವರಗಳು ಉಳಿಸಲಾಗಿದೆ. ವಿನಂತಿ ಕಳುಹಿಸಬೇಕೇ? ಹೌದು ಎಂದು ಹೇಳಿ.',
       voice_don_ask_food: 'ದಾನ ಫಾರ್ಮ್ ತೆರೆಯಲಾಗಿದೆ. ನಿಮ್ಮ ಬಳಿ ಯಾವ ಆಹಾರ ಇದೆ?',
       voice_don_ask_kg: 'ಎಷ್ಟು ಕೆಜಿ ಆಹಾರ ಇದೆ?',
-      voice_don_ask_prep: 'ಆಹಾರವನ್ನು ಎಷ್ಟು ಗಂಟೆಗೆ ತಯಾರಿಸಲಾಗಿದೆ? ಸಂಜೆ 5 ಗಂಟೆಯ ಒಳಗೆ ಇರಬೇಕು.',
-      voice_don_prep_late: 'ಆಹಾರ ತಯಾರಿಸಿದ ಸಮಯ ಸಂಜೆ 5 ಗಂಟೆಯ ಒಳಗೆ ಇರಬೇಕು. ದಯವಿಟ್ಟು ಮುಂಚಿನ ಸಮಯ ಹೇಳಿ.',
-      voice_don_ask_loc: 'ನಿಮ್ಮ ಪಿನ್‌ಕೋಡ್ ಮತ್ತು ಸ್ಥಳ ಯಾವುದು?',
-      voice_don_confirm: 'ಎಲ್ಲಾ ವಿವರಗಳು ಭರ್ತಿಯಾಗಿವೆ. ಸಲ್ಲಿಸಬೇಕೇ? ಹೌದು ಎಂದು ಹೇಳಿ.',
+      voice_don_ask_prep: 'ಆಹಾರವನ್ನು ಎಷ್ಟು ಗಂಟೆಗೆ ತಯಾರಿಸಲಾಗಿದೆ? ಸಂಜೆ ಐದು ಗಂಟೆಯ ಒಳಗೆ ಇರಬೇಕು.',
+      voice_don_prep_late: 'ಆಹಾರ ತಯಾರಿಸಿದ ಸಮಯ ಸಂಜೆ ಐದು ಗಂಟೆಯ ಒಳಗೆ ಇರಬೇಕು. ದಯವಿಟ್ಟು ಮುಂಚಿನ ಸಮಯ ಹೇಳಿ.',
+      voice_don_ask_loc: 'ನಿಮ್ಮ ಆರು ಅಂಕಿಯ ಪಿನ್‌ಕೋಡ್ ಹೇಳಿ?',
+      voice_don_confirm: 'ವಿವರಗಳು ಭರ್ತಿಯಾಗಿವೆ. ಸಲ್ಲಿಸಬೇಕೇ? ಹೌದು ಎಂದು ಹೇಳಿ.',
+      voice_err_neg: 'ಧನಾತ್ಮಕ ಸಂಖ್ಯೆ ಮಾತ್ರ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ ಐದು.',
       voice_submitted: 'ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ! ಧನ್ಯವಾದಗಳು.'
     },
     ta: {
@@ -402,7 +408,9 @@
       lbl_landmark: 'அடையாளம்',
       btn_cont_cam: 'படி 2க்குச் செல்லவும்: கேமரா சோதனை →',
       btn_cancel: 'ரத்து செய்',
-      new_donor_rules: 'புதிய நன்கொடையாளர் விதிகள்: அதிகபட்சம் 5 கிலோ • தினம் 1 தானம் • உணவு புகைப்படம் + இட புகைப்படம் + NGO அழைப்பு கட்டாயம்.',
+      new_donor_rules: 'நன்கொடையாளர் விதிகள் - வீணாக்காதீர்: அளவு வரம்பு இல்லை (50 கிலோ+ அனுமதி) • மாலை 5 முன் சமையல் • NGO அழைப்பு ஏற்கவும்.',
+      donor_rules_title: '🌿 நன்கொடையாளர் விதிகள் - பூஜ்ய வீணாக்கம்',
+      donor_rules_body: 'எந்த அளவு வரம்பும் இல்லை (50 கிலோ+ பல இல்லங்களுக்குப் பிரிக்கப்படும்) • சரியான உணவு விவரம் • மாலை 5:00 முன் சமையல் • NGO அழைப்பை ஏற்கவும் • பிக்அப் OTP & நம்பிக்கை மதிப்பீடு.',
       footer_disclaimer: 'AI குறிப்புக்காக மட்டுமே. மனித சரிபார்ப்பே இறுதி முடிவு.',
       footer_refs: 'ஆதாரங்கள் (2,27,790+ AI படங்கள்)',
       voice_fab: 'பேசுக',
@@ -416,8 +424,9 @@
       voice_don_ask_kg: 'எத்தனை கிலோ உணவு உள்ளது?',
       voice_don_ask_prep: 'உணவு எப்போது சமைக்கப்பட்டது? மாலை 5 மணிக்கு முன் இருக்க வேண்டும்.',
       voice_don_prep_late: 'சமைத்த நேரம் மாலை 5 மணிக்கு முன் இருக்க வேண்டும். முந்தைய நேரத்தைச் சொல்லுங்கள்.',
-      voice_don_ask_loc: 'உங்கள் பின்கோடு மற்றும் இடம் என்ன?',
+      voice_don_ask_loc: 'உங்கள் பின்கோடு எண் என்ன?',
       voice_don_confirm: 'விவரங்கள் நிரப்பப்பட்டன. சமர்ப்பிக்கலாமா? ஆமாம் என்று சொல்லுங்கள்.',
+      voice_err_neg: 'நேர்மறை எண் மட்டும் சொல்லுங்கள், உதாரணம் ஐந்து.',
       voice_submitted: 'வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது! நன்றி.'
     },
     te: {
@@ -523,7 +532,9 @@
       lbl_landmark: 'ల్యాండ్‌మార్క్',
       btn_cont_cam: 'దశ 2కు వెళ్లండి: కెమెరా తనిఖీ →',
       btn_cancel: 'రద్దు చేయండి',
-      new_donor_rules: 'కొత్త దాత నియమాలు: గరిష్టం 5 కేజీ • రోజుకు 1 దానం • ఆహార ఫోటో + లొకేషన్ ఫోటో + NGO కాల్ తప్పనిసరి.',
+      new_donor_rules: 'దాత నియమాలు - ఆహారం వృథా వద్దు: పరిమాణ పరిమితి లేదు (50 కేజీ+ అనుమతి) • సాయంత్రం 5 లోపు వంట • OTP భద్రత.',
+      donor_rules_title: '🌿 దాత నియమాలు - శూన్య వృథా (No Waste)',
+      donor_rules_body: 'పరిమాణ పరిమితి లేదు (50 కేజీ+ బహుళ అనాథాశ్రమాలకు విభజించబడుతుంది) • సరైన వివరాలు • సాయంత్రం 5:00 లోపు వండినది • NGO కాల్ స్వీకరించండి • పికప్ OTP & ట్రస్ట్ స్కోర్.',
       footer_disclaimer: 'AI సూచన కోసం మాత్రమే. తుది నిర్ణయం మానవ ధృవీకరణ ద్వారా.',
       footer_refs: 'రిఫరెన్సులు (2,27,790+ AI ఫోటోలు)',
       voice_fab: 'మాట్లాడండి',
@@ -537,8 +548,9 @@
       voice_don_ask_kg: 'ఎన్ని కేజీల ఆహారం ఉంది?',
       voice_don_ask_prep: 'ఆహారం ఎప్పుడు వండారు? సాయంత్రం 5 గంటల లోపు ఉండాలి.',
       voice_don_prep_late: 'వండిన సమయం సాయంత్రం 5 గంటల లోపు ఉండాలి. దయచేసి ముందు సమయం చెప్పండి.',
-      voice_don_ask_loc: 'మీ పిన్‌కోడ్ మరియు ప్రదేశం చెప్పండి.',
+      voice_don_ask_loc: 'మీ పిన్‌కోడ్ సంఖ్య చెప్పండి?',
       voice_don_confirm: 'అన్ని వివరాలు నింపాము. సమర్పించాలా? అవును అని చెప్పండి.',
+      voice_err_neg: 'ధనాత్మక సంఖ్య మాత్రమే చెప్పండి.',
       voice_submitted: 'విజయవంతంగా సమర్పించబడింది!'
     },
     hi: {
@@ -644,7 +656,9 @@
       lbl_landmark: 'लैंडमार्क',
       btn_cont_cam: 'चरण 2 पर जाएँ: कैमरा जांच →',
       btn_cancel: 'रद्द करें',
-      new_donor_rules: 'नए दानकर्ता नियम: अधिकतम 5 किलो • दिन में 1 दान • भोजन फोटो + स्थान फोटो + NGO कॉल सत्यापन अनिवार्य।',
+      new_donor_rules: 'दानकर्ता नियम - कोई बर्बादी नहीं: मात्रा की कोई सीमा नहीं (50 किलो+ भी मान्य) • शाम 5 से पहले पका • OTP सत्यापन।',
+      donor_rules_title: '🌿 दानकर्ता नियम - शून्य बर्बादी (No Waste)',
+      donor_rules_body: 'कोई मात्रा सीमा नहीं (50 किलो+ कई अनाथालयों में बाँटा जाएगा) • सही विवरण भरें • शाम 5:00 से पहले बना खाना • NGO कॉल उठाएं • पिकअप OTP व ट्रस्ट स्कोर।',
       footer_disclaimer: 'AI केवल संदर्भ के लिए है। अंतिम निर्णय मानव सत्यापन से।',
       footer_refs: 'संदर्भ (2,27,790+ AI फोटो)',
       voice_fab: 'बोलें',
@@ -658,8 +672,9 @@
       voice_don_ask_kg: 'कितने किलो खाना है?',
       voice_don_ask_prep: 'खाना कितने बजे बना था? शाम 5 बजे से पहले का होना चाहिए।',
       voice_don_prep_late: 'खाना बनाने का समय शाम 5 बजे से पहले का होना चाहिए। कृपया पहले का समय बताएं।',
-      voice_don_ask_loc: 'आपका पिनकोड और पता क्या है?',
+      voice_don_ask_loc: 'आपका 6 अंकों का पिनकोड क्या है?',
       voice_don_confirm: 'सारी जानकारी भर दी गई है। क्या जमा करें? हाँ बोलें।',
+      voice_err_neg: 'केवल सकारात्मक संख्या बोलें, जैसे पाँच।',
       voice_submitted: 'सफलतापूर्वक जमा हो गया! धन्यवाद।'
     }
   };
@@ -836,7 +851,33 @@
     return getLang();
   }
 
+  const MULTILINGUAL_FOODS = {
+    'ಬಿರಿಯಾನಿ': 'Biryani', 'ವೆಜ್ ಬಿರಿಯಾನಿ': 'Veg Biryani', 'ಅನ್ನ': 'Rice', 'ಸಾಂಬಾರ್': 'Sambar Rice',
+    'ಪುಲಾವ್': 'Veg Pulao', 'ಚಪಾತಿ': 'Chapati', 'ರೊಟ್ಟಿ': 'Roti', 'ಇಡ್ಲಿ': 'Idli', 'ದೋಸೆ': 'Dosa',
+    'ಪೂರಿ': 'Poori', 'ದಾಲ್': 'Dal', 'ಹಣ್ಣುಗಳು': 'Fruits',
+    'பிரியாணி': 'Biryani', 'சாதம்': 'Rice', 'சாம்பார்': 'Sambar Rice', 'சப்பாத்தி': 'Chapati',
+    'இட்லி': 'Idli', 'தோசை': 'Dosa', 'பழங்கள்': 'Fruits',
+    'బిర్యానీ': 'Biryani', 'అన్నం': 'Rice', 'సాంబార్': 'Sambar Rice', 'చపాతీ': 'Chapati', 'ఇడ్లీ': 'Idli',
+    'बिरयानी': 'Biryani', 'चावल': 'Rice', 'दाल': 'Dal', 'रोटी': 'Roti', 'सब्जी': 'Veg Curry', 'फल': 'Fruits'
+  };
+
+  const NUMBER_WORDS = {
+    'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+    'fifteen': 15, 'twenty': 20, 'twenty five': 25, 'thirty': 30, 'forty': 40, 'fifty': 50,
+    'ondu': 1, 'eradu': 2, 'mooru': 3, 'naalku': 4, 'aidu': 5, 'aaru': 6, 'elu': 7, 'entu': 8, 'ombattu': 9, 'hattu': 10, 'ippattu': 20, 'muppathu': 30, 'aivattu': 50,
+    'ಒಂದು': 1, 'ಎರಡು': 2, 'ಮೂರು': 3, 'ನಾಲ್ಕು': 4, 'ಐದು': 5, 'ಹತ್ತು': 10, 'ಇಪ್ಪತ್ತು': 20, 'ಐವತ್ತು': 50,
+    'onnu': 1, 'rendu': 2, 'moonu': 3, 'naalu': 4, 'anju': 5, 'patthu': 10, 'irupathu': 20,
+    'ஒன்று': 1, 'இரண்டு': 2, 'மூன்று': 3, 'நான்கு': 4, 'ஐந்து': 5, 'பத்து': 10, 'இருபது': 20,
+    'okati': 1, 'moodu': 3, 'naalugu': 4, 'aidu': 5, 'padi': 10, 'iravai': 20,
+    'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, 'నాలుగు': 4, 'ఐదు': 5, 'పది': 10, 'ఇరవై': 20,
+    'ek': 1, 'do': 2, 'teen': 3, 'chaar': 4, 'paanch': 5, 'das': 10, 'bees': 20, 'pachaas': 50,
+    'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'दस': 10, 'बीस': 20, 'पचास': 50
+  };
+
   function extractFoodFromText(raw) {
+    for (const k of Object.keys(MULTILINGUAL_FOODS)) {
+      if (raw.includes(k)) return MULTILINGUAL_FOODS[k];
+    }
     const dishes = [
       'veg biryani', 'chicken biryani', 'biryani', 'veg pulao', 'pulao', 'curd rice',
       'fried rice', 'jeera rice', 'rice', 'sambar rice', 'pongal', 'chapati', 'roti',
@@ -853,6 +894,16 @@
       .replace(/\s+/g, ' ')
       .trim();
     return /^[A-Za-z ]+$/.test(cleaned) && cleaned.length >= 2 ? cleaned : '';
+  }
+
+  function extractPositiveNumberFromSpeech(raw) {
+    const numMatch = raw.match(/-?\d+(?:\.\d+)?/);
+    if (numMatch) return Number(numMatch[0]);
+    const low = raw.toLowerCase();
+    for (const w of Object.keys(NUMBER_WORDS)) {
+      if (low.includes(w.toLowerCase())) return NUMBER_WORDS[w];
+    }
+    return NaN;
   }
 
   function parseSpokenHour(raw) {
@@ -877,7 +928,11 @@
     if (hBox && heard !== undefined) hBox.textContent = heard ? '🗣️ "' + heard + '"' : t('voice_listening');
   }
 
+  let lastSpokenPrompt = '';
+  let isTtsSpeaking = false;
+
   function speakAndThenListen(message, autoReopenMic) {
+    lastSpokenPrompt = String(message || '').trim().toLowerCase();
     updateConvoDrawerUI(message, undefined);
     const lang = getLang();
     if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; }
@@ -890,8 +945,11 @@
     const triggerNext = () => {
       if (triggeredNext) return;
       triggeredNext = true;
+      isTtsSpeaking = false;
       if (ttsFallbackTimer) { clearTimeout(ttsFallbackTimer); ttsFallbackTimer = null; }
-      if (autoReopenMic && convoActive) startListeningOnce();
+      if (autoReopenMic && convoActive) {
+        setTimeout(() => { if (convoActive) startListeningOnce(); }, 450);
+      }
     };
 
     if (!window.speechSynthesis) {
@@ -901,15 +959,16 @@
 
     try {
       window.speechSynthesis.cancel();
+      isTtsSpeaking = true;
       const u = new SpeechSynthesisUtterance(message);
       u.lang = SPEECH_LOCALE[lang] || 'en-IN';
       u.rate = 0.96;
       u.onend = triggerNext;
       u.onerror = triggerNext;
       window.speechSynthesis.speak(u);
-      // Chrome SpeechSynthesis onend safety fallback so mic always reopens cleanly
-      ttsFallbackTimer = setTimeout(triggerNext, Math.min(5000, Math.max(2000, message.length * 65)));
+      ttsFallbackTimer = setTimeout(triggerNext, Math.min(5500, Math.max(2200, message.length * 70)));
     } catch (e) {
+      isTtsSpeaking = false;
       if (autoReopenMic && convoActive) setTimeout(triggerNext, 350);
     }
   }
@@ -934,8 +993,12 @@
 
   function handleVoiceTurn(transcript) {
     const raw = String(transcript || '').trim();
-    if (!raw) return;
+    if (!raw || isTtsSpeaking) return;
     const low = raw.toLowerCase();
+    // Ignore speaker acoustic feedback matching our own spoken question
+    if (lastSpokenPrompt && (low === lastSpokenPrompt || (low.length > 10 && lastSpokenPrompt.includes(low)))) {
+      return;
+    }
     updateConvoDrawerUI(null, raw);
 
     if (low.includes('kannada') || low.includes('ಕನ್ನಡ')) { setLang('kn'); }
@@ -1093,10 +1156,9 @@
       }
 
       if (convo.step === 'ask_kg') {
-        const m = raw.match(/-?\d+(?:\.\d+)?/);
-        const kg = m ? Number(m[0]) : 0;
-        if (kg <= 0) {
-          speakAndThenListen('No negative values. Please say positive kg like 5 kg.', true);
+        const kg = extractPositiveNumberFromSpeech(raw);
+        if (Number.isNaN(kg) || kg <= 0) {
+          speakAndThenListen(t('voice_err_neg'), true);
           return;
         }
         if (qtyEl) {

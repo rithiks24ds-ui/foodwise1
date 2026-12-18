@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#16a34a">
-  <title>Add Donation &amp; Camera Check — FoodWise</title>
+  <title>Donate Food — FoodWise</title>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
   <link rel="stylesheet" href="../css/style.css">
@@ -266,7 +266,7 @@
 
           <!-- Location Photo (Compulsory for New Users to prevent XYZ scam) -->
           <div class="upload-preview-box" style="margin-bottom:16px;">
-            <label class="form-label" for="don-location-input">📍 Pickup Location Photo <span id="loc-photo-req-tag" class="badge badge-yellow">Required for New Users</span></label>
+            <label class="form-label" for="don-location-input">📍 Pickup Location Photo <span id="loc-photo-req-tag" class="badge badge-green">Optional</span></label>
             <input type="file" id="don-location-input" accept="image/*" class="form-control" style="max-width:360px;">
             <img id="don-location-preview" class="upload-preview-img" style="display:none;" alt="Location preview">
           </div>
@@ -368,8 +368,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="../firebase-config.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/i18n.js"></script>
   <script src="../js/app.js"></script>

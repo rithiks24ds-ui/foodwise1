@@ -43,45 +43,54 @@
     </div>
 
     <div class="login-gate-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
-        <div class="brand-logo">
-          <span class="brand-icon">🌿</span>
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="brand-logo" style="justify-content:center; font-size:1.75rem; margin-bottom:6px;">
+          <span class="brand-icon" style="width:48px; height:48px; font-size:1.5rem; border-radius:14px;">🌿</span>
           <span>FoodWise</span>
         </div>
-        <span class="badge badge-green">🔒 Login First</span>
+        <p style="font-size:0.84rem; color:var(--text-secondary);" data-i18n="login_sub">
+          Zero-Waste Food Rescue Network
+        </p>
       </div>
 
-      <h2 style="font-size:1.35rem; margin-bottom:4px;" data-i18n="login_title">Welcome to FoodWise</h2>
-      <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;" data-i18n="login_sub">
-        Login or Register to open the FoodWise Surplus Rescue Portal
-      </p>
-
-      <div class="tabs-bar" style="margin-bottom:16px;">
-        <button type="button" class="tab-btn active" id="tab-btn-old" data-i18n="tab_old_login">Old User Login</button>
-        <button type="button" class="tab-btn" id="tab-btn-new" data-i18n="tab_new_reg">New Register</button>
-      </div>
-
-      <!-- OLD USER LOGIN (ONLY Email ID + Auto-filled Name, No OTP) -->
+      <!-- OLD USER LOGIN (Instagram-style clean screen: Email + Auto-fill Name + Password) -->
       <form id="old-login-form" novalidate>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="old-email"><span data-i18n="lbl_email">Email ID</span> <span class="required">*</span></label>
-          <input type="email" id="old-email" class="form-control" placeholder="donor@foodwise.demo">
-        </div>
         <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label" for="old-name" data-i18n="lbl_name_auto">Name (Auto-filled from saved account)</label>
-          <input type="text" id="old-name" class="form-control" placeholder="..." readonly style="background:var(--bg-light);">
+          <label class="form-label" for="old-email"><span data-i18n="lbl_email">Email ID</span> <span class="required">*</span></label>
+          <input type="email" id="old-email" class="form-control" placeholder="e.g. donor@foodwise.demo" autocomplete="username">
         </div>
-        <div id="old-welcome-msg" class="alert alert-success" style="display:none; margin-bottom:12px;"></div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="btn_login_open">Login &amp; Open FoodWise</button>
+        <div id="old-name-group" class="form-group" style="margin-bottom:10px; display:none;">
+          <label class="form-label" for="old-name" data-i18n="lbl_name_auto">Name (Auto-filled)</label>
+          <input type="text" id="old-name" class="form-control" readonly style="background:var(--bg-light); font-weight:600; color:var(--green-800);">
+        </div>
+        <div id="old-welcome-msg" class="alert alert-success" style="display:none; margin-bottom:10px; padding:8px 12px; font-size:0.82rem;"></div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" for="old-password"><span>Password</span> <span class="required">*</span></label>
+          <div class="pw-input-wrap">
+            <input type="password" id="old-password" class="form-control" placeholder="Enter your password (e.g. FoodWise_2026)" autocomplete="current-password">
+            <button type="button" class="pw-eye-btn" id="toggle-old-pw" aria-label="Show or hide password" title="Show/Hide Password">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-pill-login" data-i18n="btn_login_open">Log in</button>
+
+        <div class="divider-text">OR</div>
+
+        <button type="button" id="btn-show-new-reg" class="btn-pill-outline">Create new FoodWise account</button>
       </form>
 
-      <!-- NEW REGISTER (ONLY Name + Phone Number + Email ID + Role + OTP 1234) -->
+      <!-- NEW REGISTER (Name + Phone OTP + Email + Strong Password + Role) -->
       <form id="new-register-form" style="display:none;" novalidate>
-        <div class="form-group" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:1rem; margin:0; color:var(--text-primary);">Create New Account</h3>
+          <button type="button" id="btn-back-to-login" class="btn btn-secondary btn-sm">&larr; Back to Log in</button>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
           <label class="form-label" for="new-name"><span data-i18n="lbl_full_name">Full Name (Words only)</span> <span class="required">*</span></label>
           <input type="text" id="new-name" class="form-control" placeholder="e.g. Rithik Kumar">
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:10px;">
           <label class="form-label" for="new-phone"><span data-i18n="lbl_phone">10-Digit Mobile Number</span> <span class="required">*</span></label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="new-phone" class="form-control" maxlength="10" inputmode="numeric" placeholder="e.g. 9845012345" style="flex:1; min-width:160px;">
@@ -91,13 +100,26 @@
           <span class="form-hint" id="otp-hint">Click Send OTP to receive OTP on your mobile.</span>
           <span class="form-hint" id="otp-timer-hint" style="color:var(--green-700); font-weight:600;"></span>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="new-otp" style="display:flex; align-items:center; gap:6px;"><span class="icon-3d-badge icon-3d-lock" style="width:24px; height:24px; font-size:0.75rem; border-radius:7px;">🔒</span> <span data-i18n="lbl_otp">Enter 4-Digit OTP</span> <span class="required">*</span></label>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="new-otp" style="display:flex; align-items:center; gap:6px;"><span class="icon-3d-badge icon-3d-lock" style="width:22px; height:22px; font-size:0.7rem; border-radius:6px;">🔒</span> <span data-i18n="lbl_otp">Enter 4-Digit OTP</span> <span class="required">*</span></label>
           <input type="number" id="new-otp" class="form-control" placeholder="1234">
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:10px;">
           <label class="form-label" for="new-email"><span data-i18n="lbl_email">Email ID</span> <span class="required">*</span></label>
           <input type="email" id="new-email" class="form-control" placeholder="e.g. name@gmail.com">
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="new-password"><span>Strong Password</span> <span class="required">*</span></label>
+          <div class="pw-input-wrap">
+            <input type="password" id="new-password" class="form-control" placeholder="Example: Rithik_123" autocomplete="new-password">
+            <button type="button" class="pw-eye-btn" id="toggle-new-pw" aria-label="Show or hide password" title="Show/Hide Password">👁️</button>
+          </div>
+          <div class="pw-checklist" id="new-pw-checklist">
+            <span class="pw-rule-item" data-rule="len">✕ 8+ characters</span>
+            <span class="pw-rule-item" data-rule="letter">✕ Letter (A-Z)</span>
+            <span class="pw-rule-item" data-rule="num">✕ Number (0-9)</span>
+            <span class="pw-rule-item" data-rule="underscore">✕ Underscore (_)</span>
+          </div>
         </div>
         <div class="form-group" style="margin-bottom:14px;">
           <label class="form-label" for="new-role"><span data-i18n="lbl_role">Role</span> <span class="required">*</span></label>
@@ -106,17 +128,19 @@
             <option value="receiver" data-i18n="role_rec_opt">Orphanage / Old-Age Home / Animal Shelter</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="btn_verify_reg">Verify OTP &amp; Register</button>
+        <button type="submit" class="btn-pill-login" data-i18n="btn_verify_reg">Verify OTP &amp; Register</button>
       </form>
 
-      <div class="divider-text" data-i18n="quick_login">Quick Login</div>
-      <div class="demo-login-grid">
-        <button type="button" class="demo-btn" data-demo-email="donor@foodwise.demo">🍲 Donor (Trusted)</button>
-        <button type="button" class="demo-btn" data-demo-email="karthik.events@foodwise.demo">🆕 New Donor</button>
-        <button type="button" class="demo-btn" data-demo-email="receiver@foodwise.demo" style="grid-column: span 2;">🏠 Receiver (Orphanage / Shelter)</button>
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); text-align:center;">
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;">Quick demo fill (Password: <code>FoodWise_2026</code>)</div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; font-size:0.78rem;">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px; min-height:28px; font-size:0.74rem;" data-demo-email="donor@foodwise.demo">🍲 Donor</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px; min-height:28px; font-size:0.74rem;" data-demo-email="karthik.events@foodwise.demo">🆕 New Donor</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 10px; min-height:28px; font-size:0.74rem;" data-demo-email="receiver@foodwise.demo">🏠 Receiver</button>
+        </div>
       </div>
 
-      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <button type="button" id="gate-install-btn" class="btn btn-secondary btn-sm" data-i18n="install_app">📲 Install App</button>
         <button type="button" id="gate-reset-btn" class="btn btn-secondary btn-sm" data-i18n="reset_data">🔄 Reset Saved Data</button>
       </div>
@@ -246,6 +270,25 @@
     </footer>
   </div>
 
+  <!-- ======================================================================
+       FIREBASE REALTIME DATABASE CONFIG (CDN Compat Version)
+       ====================================================================== -->
+  <script id="foodwise-firebase-inline-config">
+    window.FOODWISE_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA-ycZPHQjOJHf0UOK5N99OgyeTCVR-ULA",
+      authDomain: "foodwise-fdd9d.firebaseapp.com",
+      databaseURL: "https://foodwise-fdd9d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "foodwise-fdd9d",
+      storageBucket: "foodwise-fdd9d.firebasestorage.app",
+      messagingSenderId: "284600777920",
+      appId: "1:284600777920:web:6c51a3d013063355080125",
+      measurementId: "G-EW0SEDSC1M"
+    };
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="js/firebase-config.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/i18n.js"></script>
@@ -264,29 +307,42 @@
       const gateShell = document.getElementById('login-gate-shell');
       const mainShell = document.getElementById('main-website-shell');
 
-      const tabOld = document.getElementById('tab-btn-old');
-      const tabNew = document.getElementById('tab-btn-new');
       const oldForm = document.getElementById('old-login-form');
       const newForm = document.getElementById('new-register-form');
+      const showNewRegBtn = document.getElementById('btn-show-new-reg');
+      const backToLoginBtn = document.getElementById('btn-back-to-login');
 
       let sentOtp = null;
       let otpPhoneForSent = '';
 
       function switchAuthTab(mode) {
         const isOld = mode === 'old';
-        tabOld.classList.toggle('active', isOld);
-        tabNew.classList.toggle('active', !isOld);
         oldForm.style.display = isOld ? 'block' : 'none';
         newForm.style.display = isOld ? 'none' : 'block';
       }
 
-      tabOld.addEventListener('click', () => switchAuthTab('old'));
-      tabNew.addEventListener('click', () => switchAuthTab('new'));
+      if (showNewRegBtn) showNewRegBtn.addEventListener('click', () => switchAuthTab('new'));
+      if (backToLoginBtn) backToLoginBtn.addEventListener('click', () => switchAuthTab('old'));
 
-      // Old User Login: Auto-fill Name when Email ID matches saved data
+      function bindPwToggle(btnId, inputId) {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        if (!btn || !inp) return;
+        btn.addEventListener('click', () => {
+          const isHidden = inp.type === 'password';
+          inp.type = isHidden ? 'text' : 'password';
+          btn.textContent = isHidden ? '🙈' : '👁️';
+        });
+      }
+      bindPwToggle('toggle-old-pw', 'old-password');
+      bindPwToggle('toggle-new-pw', 'new-password');
+
+      // Old User Login: Auto-fill Name when Email ID matches saved data + verify password
       const oldEmailEl = document.getElementById('old-email');
+      const oldNameGroup = document.getElementById('old-name-group');
       const oldNameEl = document.getElementById('old-name');
       const oldWelcomeEl = document.getElementById('old-welcome-msg');
+      const oldPwdEl = document.getElementById('old-password');
 
       function checkOldUserEmail() {
         const em = oldEmailEl.value.trim().toLowerCase();
@@ -294,10 +350,12 @@
         const found = db.users.find(u => (u.email || '').toLowerCase() === em);
         if (found) {
           oldNameEl.value = found.fullName;
+          if (oldNameGroup) oldNameGroup.style.display = 'block';
           oldWelcomeEl.style.display = 'flex';
           oldWelcomeEl.innerHTML = `<span>👋</span><div>Welcome back, <strong>${FoodWiseApp.escapeHTML(found.fullName)}</strong>! (${FoodWiseApp.escapeHTML(found.role.toUpperCase())})</div>`;
         } else {
           oldNameEl.value = '';
+          if (oldNameGroup) oldNameGroup.style.display = 'none';
           oldWelcomeEl.style.display = 'none';
         }
         return found || null;
@@ -311,12 +369,17 @@
         if (!FoodWiseApp.validateEmailField(oldEmailEl)) return;
         const found = checkOldUserEmail();
         if (!found) {
-          FoodWiseApp.showPopup('Not Registered. Please Register as New User.', 'Account Not Found', 'error');
+          FoodWiseApp.showPopup('Not Registered. Please create a new FoodWise account.', 'Account Not Found', 'error');
           switchAuthTab('new');
           return;
         }
         if (found.blocked) {
           FoodWiseApp.showPopup('Account Blocked due to repeated fake pickups. Contact Admin.', 'Blocked', 'error');
+          return;
+        }
+        const enteredPw = String(oldPwdEl.value || '');
+        if (!enteredPw || (found.password && found.password !== 'otp-verified' && enteredPw !== found.password)) {
+          FoodWiseApp.flagInvalidField(oldPwdEl, 'Wrong password. Please enter your valid FoodWise password.', false);
           return;
         }
         FoodWiseStorage.setSession(found);
@@ -329,7 +392,30 @@
       const newPhoneEl = document.getElementById('new-phone');
       const newOtpEl = document.getElementById('new-otp');
       const newEmailEl = document.getElementById('new-email');
+      const newPwdEl = document.getElementById('new-password');
       const newRoleEl = document.getElementById('new-role');
+      const newChecklistEl = document.getElementById('new-pw-checklist');
+
+      function updateChecklistUI(pwd, listEl) {
+        if (!listEl) return;
+        const st = FoodWiseApp.checkPasswordStrength(pwd);
+        const labels = {
+          len: '8+ characters',
+          letter: 'Letter (A-Z)',
+          num: 'Number (0-9)',
+          underscore: 'Underscore (_)'
+        };
+        listEl.querySelectorAll('.pw-rule-item').forEach(item => {
+          const rule = item.getAttribute('data-rule');
+          const ok = !!st[rule];
+          item.classList.toggle('ok', ok);
+          item.classList.toggle('bad', !ok && pwd.length > 0);
+          item.textContent = (ok ? '✓ ' : '✕ ') + labels[rule];
+        });
+      }
+      if (newPwdEl) {
+        newPwdEl.addEventListener('input', () => updateChecklistUI(newPwdEl.value, newChecklistEl));
+      }
       const sendOtpBtn = document.getElementById('btn-send-otp');
       const resendOtpBtn = document.getElementById('btn-resend-otp');
       const otpHintEl = document.getElementById('otp-hint');
@@ -377,6 +463,7 @@
         if (!cleanPhone) return;
         if (!FoodWiseApp.validatePositiveNumber(newOtpEl, 'OTP', true)) return;
         if (!FoodWiseApp.validateEmailField(newEmailEl)) return;
+        if (!FoodWiseApp.validateStrongPassword(newPwdEl)) return;
 
         if (!sentOtp || otpPhoneForSent !== cleanPhone) {
           FoodWiseApp.showPopup('Please click [Send OTP] first and verify your mobile number.', 'OTP Required', 'error');
@@ -404,7 +491,7 @@
           id: FoodWiseStorage.generateId(role),
           fullName,
           email: emailVal,
-          password: 'otp-verified',
+          password: newPwdEl ? newPwdEl.value : 'FoodWise_2026',
           phone: cleanPhone,
           role,
           receiverCategory: role === 'receiver' ? 'human' : undefined,

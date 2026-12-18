@@ -396,7 +396,8 @@
             donorUser.trustScore = Number(donorUser.trustScore || 50) + 20;
           }
           FoodWiseStorage.saveDB(fresh);
-          showToast('Delivered Successfully! Donor awarded +20 Trust Score.');
+          showToast('✅ Your food has been delivered successfully', 'success', 'Delivery Completed');
+          if (FoodWiseApp.playNotificationChime) FoodWiseApp.playNotificationChime();
           renderAll();
         });
         return;
