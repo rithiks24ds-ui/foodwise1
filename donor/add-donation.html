@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Add Donation &amp; Camera Check — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div id="new-user-limit-banner"></div>
+
+        <!-- Step 1: Add Donation Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:6px;">STEP 1 OF 2</span>
+              <h2 class="card-title" id="form-heading">Add Donation Form</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">Enter Food Name (words only), Quantity in KG (auto-calculates servings), City &amp; Pincode.</p>
+            </div>
+            <a href="my-donations.html" class="btn btn-secondary btn-sm">&larr; My Donations</a>
+          </div>
+
+          <form id="add-donation-form" novalidate>
+            <!-- SECTION A: Donation Form - Food Details -->
+            <div class="split-section-box" id="section-food-details">
+              <div class="split-section-header">
+                <h3 style="font-size:1.08rem; margin:0;" data-i18n="sec_a_food">🍲 Section A: Donation Form - Food Details</h3>
+                <span class="badge badge-green" data-i18n="badge_food_info">Food Information</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="don-food-name"><span data-i18n="lbl_food_name">Food Name (Words only)</span> <span class="required">*</span></label>
+                  <input type="text" id="don-food-name" class="form-control" placeholder="e.g. Veg Biryani" data-i18n-placeholder="ph_food_name">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-category"><span data-i18n="lbl_food_cat">Food Category</span> <span class="required">*</span></label>
+                  <select id="don-category" class="form-select">
+                    <option value="Cooked Meal" selected>Cooked Meal</option>
+                    <option value="Veg">Veg</option>
+                    <option value="Non-Veg">Non-Veg</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Packaged">Packaged</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-serving-preset"><span data-i18n="lbl_dish_type">Dish Type for Serving Calculation</span> <span class="required">*</span></label>
+                  <select id="don-serving-preset" class="form-select">
+                    <option value="4" data-label="Rice / Biryani / Curry">Rice / Biryani / Curry (1 Kg = 4 Servings)</option>
+                    <option value="5" data-label="Roti / Idli / Fruits / Sweets">Roti / Idli / Fruits / Sweets (1 Kg = 5 Servings)</option>
+                    <option value="8" data-label="Raw Rice">Raw Rice (1 Kg = 8 Servings)</option>
+                    <option value="4" data-label="Others">Others (1 Kg = 4 Servings)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-qty"><span data-i18n="lbl_qty_kg">Quantity (Kg - Positive only)</span> <span class="required">*</span></label>
+                  <input type="number" id="don-qty" class="form-control" min="0.5" step="0.5" placeholder="e.g. 5" value="5">
+                </div>
+
+                <div class="form-group full-width">
+                  <div class="alert alert-success" id="serving-live-banner" style="flex-direction:column; gap:4px;">
+                    <div style="font-weight:700;" id="serving-live-text">5 Kg Biryani = 20 Servings - Can feed 20 people</div>
+                    <div style="font-size:0.78rem;">1 Kg = 4 Servings (250g each) | 5 Kg = 20 | 10 Kg = 40</div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-servings"><span data-i18n="lbl_servings">Number of Servings (Auto-calculated)</span> <span class="required">*</span></label>
+                  <input type="number" id="don-servings" class="form-control" min="1" value="20">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-avail-time"><span data-i18n="lbl_avail_time">Available Time</span> <span class="required">*</span></label>
+                  <input type="datetime-local" id="don-avail-time" class="form-control">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-kitchen-prep-time"><span data-i18n="lbl_prep_time">Food Prepared Time (Before 5:00 PM only)</span> <span class="required">*</span></label>
+                  <input type="datetime-local" id="don-kitchen-prep-time" class="form-control">
+                  <span class="form-hint" id="prep-formatted-display" style="color:var(--green-700); font-weight:600;">DD-MM-YYYY, 12h AM/PM</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-deadline"><span data-i18n="lbl_expiry_time">Expiry / Pickup Deadline (Today before 9:00 PM)</span> <span class="required">*</span></label>
+                  <input type="datetime-local" id="don-deadline" class="form-control">
+                  <span class="form-hint" id="deadline-formatted-display" style="color:var(--green-700); font-weight:600;">DD-MM-YYYY, 12h AM/PM</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION B: Pickup Location Details -->
+            <div class="split-section-box" id="section-pickup">
+              <div class="split-section-header">
+                <h3 style="font-size:1.08rem; margin:0;" data-i18n="sec_b_pickup">📍 Section B: Pickup Location Details (Where donor is now)</h3>
+                <span class="badge badge-blue" data-i18n="badge_gps_private">🔒 Shared ONLY After NGO Call</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="don-address"><span data-i18n="lbl_pickup_addr">Pickup Address</span> <span class="required">*</span></label>
+                  <input type="text" id="don-address" class="form-control" placeholder="Current address where volunteer will collect">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-landmark"><span data-i18n="lbl_landmark">Landmark</span> <span class="required">*</span></label>
+                  <input type="text" id="don-landmark" class="form-control" placeholder="e.g. Near Yelahanka Old Bus Stand">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-pincode">Pincode (6-digit India) <span class="required">*</span></label>
+                  <input type="text" id="don-pincode" class="form-control" maxlength="6" inputmode="numeric" placeholder="e.g. 560064 or 571401">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-city-select">City <span class="required">*</span></label>
+                  <select id="don-city-select" class="form-select">
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Halebidu">Halebidu</option>
+                    <option value="Belur">Belur</option>
+                    <option value="Hassan">Hassan</option>
+                    <option value="Mysuru">Mysuru</option>
+                    <option value="Mandya">Mandya</option>
+                    <option value="Tumakuru">Tumakuru</option>
+                    <option value="Mangaluru">Mangaluru</option>
+                    <option value="Hubballi">Hubballi</option>
+                    <option value="Dharwad">Dharwad</option>
+                    <option value="Belagavi">Belagavi</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="New Delhi">New Delhi</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Other">Other City</option>
+                  </select>
+                  <input type="text" id="don-city-other" class="form-control" placeholder="Enter City / Village (Words only)" style="display:none; margin-top:6px;">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-area">Area / Village Name (Words only) <span class="required">*</span></label>
+                  <input type="text" id="don-area" class="form-control" placeholder="e.g. Yelahanka or Mandya">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-contact">Donor Contact (10-digit Mobile) <span class="required">*</span></label>
+                  <input type="text" id="don-contact" class="form-control" maxlength="10" inputmode="numeric">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-district">District</label>
+                  <input type="text" id="don-district" class="form-control">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="don-state">State</label>
+                  <input type="text" id="don-state" class="form-control">
+                </div>
+
+                <!-- Live GPS & Interactive Draggable Map Pin Preview -->
+                <div class="form-group full-width" style="background:#ffffff; border:1px solid var(--border); border-radius:12px; padding:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <div>
+                      <div style="font-weight:700; font-size:0.9rem;">📡 Live GPS Pickup Pin (Drag pin to exact spot)</div>
+                      <div id="gps-coords-status" style="font-size:0.78rem; color:var(--text-secondary);">Tap button to capture GPS or move the map pin directly.</div>
+                    </div>
+                    <button type="button" id="btn-use-gps" class="btn btn-blue btn-sm">📍 Use My Current Live Location</button>
+                  </div>
+                  <div id="pickup-map-preview" class="pickup-mini-map"></div>
+                  <input type="hidden" id="don-pickup-lat" value="13.1007">
+                  <input type="hidden" id="don-pickup-lng" value="77.5963">
+                </div>
+
+                <div class="form-group" id="volunteer-behalf-group">
+                  <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--purple-bg); border:1px solid var(--purple-border); border-radius:10px; cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--purple-text);">
+                    <input type="checkbox" id="don-volunteer-behalf-chk" style="width:17px; height:17px;">
+                    <span>🙋 Added by Village Volunteer / ASHA / Anganwadi</span>
+                  </label>
+                </div>
+
+                <div class="form-group full-width" id="don-nearby-preview"></div>
+
+                <div class="form-group full-width">
+                  <label style="display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--green-50); border:1px solid var(--green-200); border-radius:10px; cursor:pointer; font-size:0.88rem; font-weight:600;">
+                    <input type="checkbox" id="don-petrol-chk" style="width:18px; height:18px;">
+                    <span>⛽ I will pay Rs.50 for delivery petrol (Optional — helps Non-Profit Volunteer delivery)</span>
+                  </label>
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="form-label" for="don-notes">Additional Notes</label>
+                  <textarea id="don-notes" class="form-textarea" placeholder="e.g. Packed in clean steel vessels..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px; display:flex; gap:12px; flex-wrap:wrap;">
+              <button type="button" id="btn-go-step2" class="btn btn-primary btn-lg" data-i18n="btn_cont_cam">Continue to Step 2: Check Food with Camera &rarr;</button>
+              <a href="dashboard.html" class="btn btn-secondary btn-lg" data-i18n="btn_cancel">Cancel</a>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 2: Check Food with Camera (Inside Donate Food flow only) -->
+        <div class="card" id="step2-camera-section" style="display:none; border: 2px solid var(--green-600);">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-green" style="margin-bottom:6px;">STEP 2 OF 2</span>
+              <h2 class="card-title">📷 Check Food with Camera</h2>
+              <p style="font-size:0.84rem; color:var(--text-secondary);">Dataset Reference: <strong>2,27,790 Reference Photos</strong> (Food-101 101,000 + Food Freshness 70,000 + Waste Segregation 56,790)</p>
+            </div>
+          </div>
+
+          <div class="sample-gallery-grid">
+            <div class="sample-photo-item fresh"><img src="../images/fresh-1.jpg" alt="Fresh Cooked Meal" loading="lazy"><span>✅ Fresh Cooked Meal</span></div>
+            <div class="sample-photo-item fresh"><img src="../images/fresh-2.jpg" alt="Fresh Fruits" loading="lazy"><span>✅ Fresh Fruits</span></div>
+            <div class="sample-photo-item spoiled"><img src="../images/spoiled-1.jpg" alt="Spoiled Food" loading="lazy"><span>❌ Spoiled Food</span></div>
+            <div class="sample-photo-item spoiled"><img src="../images/spoiled-2.jpg" alt="Fungus Visible" loading="lazy"><span>❌ Fungus Visible</span></div>
+          </div>
+
+          <div id="mobile-scan-banner" class="alert alert-success" style="display:none; margin-bottom:12px;"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:14px;">
+            <button type="button" id="add-btn-open-cam" class="btn btn-primary">📷 Open Camera in This Device</button>
+            <button type="button" id="add-btn-mobile-qr" class="btn btn-blue">📱 Scan with Mobile Phone - Show QR Code</button>
+          </div>
+
+          <div class="camera-stage">
+            <div id="add-cam-placeholder" style="text-align:center; padding:20px;">
+              <div style="font-size:2.5rem;">📷</div>
+              <div style="font-weight:600; margin-top:6px;">Live Camera Ready</div>
+              <div style="font-size:0.82rem; opacity:0.85;">Use this device camera, scan QR on mobile phone, or upload gallery photo</div>
+            </div>
+            <video id="add-cam-video" autoplay playsinline muted style="display:none;"></video>
+            <img id="add-cam-img" style="display:none;" alt="Captured food photo">
+            <div id="add-cam-scan-overlay" class="scan-frame-overlay" style="display:none;"></div>
+            <div id="add-cam-scan-line" class="scan-line" style="display:none;"></div>
+            <div id="add-cam-analyzing" class="camera-analyzing-overlay">
+              <div style="font-size:2rem;">🔬</div>
+              <div>Analyzing with 2,27,790 Reference Photos...</div>
+            </div>
+          </div>
+
+          <div id="add-cam-error" class="alert alert-warning" style="display:none; margin-top:12px;"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px; margin-bottom:18px;">
+            <button type="button" id="add-btn-switch-cam" class="btn btn-secondary" disabled>🔄 Switch Camera</button>
+            <button type="button" id="add-btn-capture" class="btn btn-blue" disabled>📸 Capture Photo</button>
+            <button type="button" id="add-btn-retake" class="btn btn-secondary" style="display:none;">↩️ Retake</button>
+            <label class="btn btn-outline-green" style="cursor:pointer;">
+              🖼️ Upload from Gallery
+              <input type="file" id="don-image-input" accept="image/*" style="display:none;">
+            </label>
+          </div>
+
+          <!-- Location Photo (Compulsory for New Users to prevent XYZ scam) -->
+          <div class="upload-preview-box" style="margin-bottom:16px;">
+            <label class="form-label" for="don-location-input">📍 Pickup Location Photo <span id="loc-photo-req-tag" class="badge badge-yellow">Required for New Users</span></label>
+            <input type="file" id="don-location-input" accept="image/*" class="form-control" style="max-width:360px;">
+            <img id="don-location-preview" class="upload-preview-img" style="display:none;" alt="Location preview">
+          </div>
+
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label class="form-label" for="don-prep-time">Preparation Time <span class="required">*</span></label>
+              <input type="datetime-local" id="don-prep-time" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="don-storage">Storage <span class="required">*</span></label>
+              <select id="don-storage" class="form-select">
+                <option value="Refrigerated">Refrigerated</option>
+                <option value="Room Temp">Room Temp</option>
+                <option value="Kept Hot" selected>Kept Hot</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="don-smell">Smell <span class="required">*</span></label>
+              <select id="don-smell" class="form-select">
+                <option value="Normal" selected>Normal</option>
+                <option value="Slightly Off">Slightly Off</option>
+                <option value="Bad Smell">Bad Smell</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="don-look">Look <span class="required">*</span></label>
+              <select id="don-look" class="form-select">
+                <option value="Fresh" selected>Fresh</option>
+                <option value="Slightly Changed">Slightly Changed</option>
+                <option value="Spoiled">Spoiled</option>
+                <option value="Fungus">Fungus</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label" for="don-taste">Taste <span class="required">*</span></label>
+              <select id="don-taste" class="form-select">
+                <option value="Normal" selected>Normal</option>
+                <option value="Sour">Sour</option>
+                <option value="Not Tasted">Not Tasted</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="add-btn-analyze" class="btn btn-blue btn-lg btn-block" style="margin-bottom:16px;">
+            🔍 Analyze Food Safety (3 Seconds Demo)
+          </button>
+
+          <div id="add-ai-result-box" style="margin-bottom:16px;"></div>
+
+          <div id="add-human-verify-box" style="display:none; background:var(--green-50); border:1px solid var(--green-200); border-radius:10px; padding:14px; margin-bottom:16px;">
+            <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.9rem; font-weight:600;">
+              <input type="checkbox" id="don-human-safe-chk" style="margin-top:3px; width:18px; height:18px;">
+              <span>I have personally checked this food and it is safe.</span>
+            </label>
+          </div>
+
+          <div id="add-submit-actions" style="display:none; gap:12px; flex-wrap:wrap;">
+            <button type="button" id="don-submit-btn" class="btn btn-primary btn-lg" disabled>✅ Submit Donation</button>
+            <button type="button" id="don-red-animal-btn" class="btn btn-warning btn-lg" style="display:none;">🐄 Donate to Animal Shelter</button>
+            <button type="button" id="don-red-compost-btn" class="btn btn-secondary btn-lg" style="display:none;">🌱 Compost / Dispose</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Phone QR Scan Modal -->
+  <div class="modal-backdrop" id="mobile-qr-modal">
+    <div class="modal-dialog" style="max-width:460px; text-align:center;">
+      <div class="modal-header">
+        <h3>📱 Scan Food with Mobile Phone</h3>
+        <button type="button" class="modal-close" data-close-modal="mobile-qr-modal">&times;</button>
+      </div>
+      <div id="mobile-qr-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="mobile-qr-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nearby NGOs & Receivers Post-Submit Modal -->
+  <div class="modal-backdrop" id="post-submit-nearby-modal">
+    <div class="modal-dialog" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>📩 Food Submitted — Nearest NGO Alerted</h3>
+        <button type="button" class="modal-close" data-close-modal="post-submit-nearby-modal">&times;</button>
+      </div>
+      <div id="post-submit-nearby-body"></div>
+      <div class="modal-footer">
+        <a href="my-donations.html" class="btn btn-primary">Go to My Donations &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/donor.js"></script>
+  <script>FoodWiseDonor.initAddDonationPage();</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Manage Users &amp; Shelters (Admin) — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="filter-bar">
+          <input type="text" id="admin-user-search" class="form-control search-input" placeholder="🔍 Search name, email, organization, city, pincode...">
+          <select id="admin-user-role" class="form-select filter-select">
+            <option value="">All Roles</option>
+            <option value="donor">Donors</option>
+            <option value="receiver">Receivers &amp; Animal Shelters</option>
+            <option value="ngo">NGOs</option>
+            <option value="admin">Admins</option>
+          </select>
+          <button type="button" id="open-add-user-modal-btn" class="btn btn-primary btn-sm">+ Add Receiver / Shelter / User</button>
+        </div>
+
+        <div id="admin-users-table"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- View User Modal -->
+  <div class="modal-backdrop" id="view-user-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>User Account Details</h3>
+        <button type="button" class="modal-close" data-close-modal="view-user-modal">&times;</button>
+      </div>
+      <div id="view-user-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="view-user-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add User / Receiver / Animal Shelter Modal (Any Indian Pincode auto-fill) -->
+  <div class="modal-backdrop" id="add-user-modal">
+    <div class="modal-dialog" style="max-width:640px;">
+      <div class="modal-header">
+        <h3>➕ Add Receiver / Animal Shelter / User</h3>
+        <button type="button" class="modal-close" data-close-modal="add-user-modal">&times;</button>
+      </div>
+      <form id="add-user-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="add-u-role">Role <span class="required">*</span></label>
+            <select id="add-u-role" class="form-select">
+              <option value="receiver">Receiver / Animal Shelter</option>
+              <option value="donor">Donor</option>
+              <option value="ngo">NGO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-name">Contact Person Name <span class="required">*</span></label>
+            <input type="text" id="add-u-name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-org">Organization / Shelter Name <span class="required">*</span></label>
+            <input type="text" id="add-u-org" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-phone">Phone <span class="required">*</span></label>
+            <input type="tel" id="add-u-phone" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-email">Email <span class="required">*</span></label>
+            <input type="email" id="add-u-email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-pass">Password</label>
+            <input type="password" id="add-u-pass" class="form-control" value="demo123">
+          </div>
+        </div>
+
+        <div id="add-u-rec-fields" class="form-grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label class="form-label" for="add-u-org-type">Receiver / Shelter Type</label>
+            <select id="add-u-org-type" class="form-select">
+              <option value="Orphanage">Orphanage</option>
+              <option value="Old-Age Home">Old-Age Home</option>
+              <option value="Shelter">Shelter</option>
+              <option value="Pig Shed">Pig Shed (Animal Shelter)</option>
+              <option value="Cow Shelter">Cow Shelter / Goshala</option>
+              <option value="Dog Shelter">Dog Shelter</option>
+              <option value="Mixed">Mixed Animal Shelter</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-count">Number of People / Animals</label>
+            <input type="number" id="add-u-count" class="form-control" value="40" min="1">
+          </div>
+          <div class="form-group full-width" id="add-u-animal-food-wrap" style="display:none;">
+            <label class="form-label" for="add-u-animal-food">Food Accepted</label>
+            <select id="add-u-animal-food" class="form-select">
+              <option value="Veg Only">Veg Only</option>
+              <option value="Mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label class="form-label" for="add-u-pincode">Pincode (Any India) <span class="required">*</span></label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="add-u-pincode" class="form-control" maxlength="6" placeholder="e.g. 562114" required>
+              <button type="button" id="add-u-pin-lookup" class="btn btn-outline-green btn-sm">Auto-Fill</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-area">Area</label>
+            <input type="text" id="add-u-area" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-city">City <span class="required">*</span></label>
+            <input type="text" id="add-u-city" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-district">District</label>
+            <input type="text" id="add-u-district" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-state">State</label>
+            <input type="text" id="add-u-state" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-u-address">Address <span class="required">*</span></label>
+            <input type="text" id="add-u-address" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="add-user-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save User / Shelter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>FoodWiseAdmin.initAdminUsersPage();</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Camera Check — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="card" style="background:var(--green-50); border-color:var(--green-200);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 class="card-title">📷 AI Food Freshness Reference Engine</h2>
+              <p style="font-size:0.86rem; color:var(--text-secondary);">Trained/Referenced against <strong>2,27,790 Reference Photos</strong> (Food-101 101,000 + Food Freshness 70,000 + Waste Segregation 56,790)</p>
+            </div>
+            <a href="../references.html" class="btn btn-outline-green btn-sm">📚 View AI References</a>
+          </div>
+        </div>
+
+        <div class="sample-gallery-grid">
+          <div class="sample-photo-item fresh"><img src="../images/fresh-1.jpg" alt="Fresh Meal" loading="lazy"><span>✅ Fresh Meal (GREEN)</span></div>
+          <div class="sample-photo-item fresh"><img src="../images/fresh-2.jpg" alt="Fresh Fruits" loading="lazy"><span>✅ Fresh Fruits (GREEN)</span></div>
+          <div class="sample-photo-item spoiled"><img src="../images/spoiled-1.jpg" alt="Spoiled Food" loading="lazy"><span>❌ Spoiled (RED)</span></div>
+          <div class="sample-photo-item spoiled"><img src="../images/spoiled-2.jpg" alt="Fungus Food" loading="lazy"><span>❌ Fungus (RED)</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Live Camera Food Capture or Upload</h2>
+          </div>
+
+          <div class="camera-stage">
+            <div id="cam-placeholder" style="text-align:center; padding:20px;">
+              <div style="font-size:2.6rem;">📷</div>
+              <div style="font-weight:600; margin-top:6px;">Camera Preview Ready</div>
+              <div style="font-size:0.82rem; opacity:0.8;">Tap "Open Live Camera" or "Upload from Gallery"</div>
+            </div>
+            <video id="cam-video" autoplay playsinline muted style="display:none;"></video>
+            <img id="cam-captured-img" style="display:none;" alt="Captured food">
+            <div id="cam-scan-overlay" class="scan-frame-overlay" style="display:none;"></div>
+            <div id="cam-scan-line" class="scan-line" style="display:none;"></div>
+            <div id="cam-analyzing-overlay" class="camera-analyzing-overlay">
+              <div style="font-size:2rem;">🔬</div>
+              <div>Analyzing with 2,27,790 Reference Photos...</div>
+            </div>
+          </div>
+
+          <div id="cam-permission-error" class="alert alert-warning" style="display:none; margin-top:12px;"></div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px;">
+            <button type="button" id="btn-open-camera" class="btn btn-primary">📷 Open Live Camera</button>
+            <button type="button" id="btn-switch-camera" class="btn btn-secondary" disabled>🔄 Switch Camera</button>
+            <button type="button" id="btn-capture-photo" class="btn btn-blue" disabled>📸 Capture Photo</button>
+            <button type="button" id="btn-retake-photo" class="btn btn-secondary" style="display:none;">↩️ Retake</button>
+            <label class="btn btn-outline-green" style="cursor:pointer;">
+              🖼️ Upload from Gallery
+              <input type="file" id="cam-gallery-input" accept="image/*" style="display:none;">
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Sensory Freshness Check</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="cc-prep-time">Preparation Time <span class="required">*</span></label>
+              <input type="datetime-local" id="cc-prep-time" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cc-storage">Storage Condition <span class="required">*</span></label>
+              <select id="cc-storage" class="form-select">
+                <option value="Refrigerated">Refrigerated</option>
+                <option value="Room Temp">Room Temp</option>
+                <option value="Kept Hot" selected>Kept Hot</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cc-smell">Smell Check <span class="required">*</span></label>
+              <select id="cc-smell" class="form-select">
+                <option value="Normal" selected>Normal</option>
+                <option value="Slightly Off">Slightly Off</option>
+                <option value="Bad Smell">Bad Smell</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cc-look">Look Check <span class="required">*</span></label>
+              <select id="cc-look" class="form-select">
+                <option value="Fresh" selected>Fresh</option>
+                <option value="Slightly Changed">Slightly Changed</option>
+                <option value="Spoiled">Spoiled</option>
+                <option value="Fungus Visible">Fungus Visible</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="cc-taste">Taste Check <span class="required">*</span></label>
+              <select id="cc-taste" class="form-select">
+                <option value="Normal" selected>Normal</option>
+                <option value="Sour">Sour</option>
+                <option value="Not Tasted">Not Tasted</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" id="btn-analyze-food" class="btn btn-primary btn-lg btn-block">🔍 Analyze Food Safety (3s Demo Check)</button>
+          </div>
+        </div>
+
+        <div id="camera-result-slot"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/camera-check.js"></script>
+  <script>FoodWiseCameraCheck.initCameraCheckPage();</script>
+</body>
+</html>

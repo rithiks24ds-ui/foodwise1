@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Register — FoodWise</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="reg-lang-slot"></div>
+  <section class="login-gate-backdrop">
+    <div class="floating-3d-stage" aria-hidden="true">
+      <img src="images/3d/thali-hero.jpg" alt="" class="float-3d-item float-3d-thali">
+      <img src="images/3d/donor-box.jpg" alt="" class="float-3d-item float-3d-donor">
+      <img src="images/3d/children-care.jpg" alt="" class="float-3d-item float-3d-kids">
+      <img src="images/3d/camera-scan.jpg" alt="" class="float-3d-item float-3d-scan">
+    </div>
+    <div class="floating-decor" aria-hidden="true">
+      <span>🌿</span><span>🍛</span><span>🥗</span><span>🍚</span><span>🥕</span><span>🍅</span>
+    </div>
+    <div class="login-gate-card" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <a href="index.html" class="brand-logo"><span class="brand-icon">🌿</span><span>FoodWise</span></a>
+        <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back to Login</a>
+      </div>
+      <h2 style="margin-bottom:4px;">Register New Account (OTP Verified)</h2>
+      <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:16px;">Enter accurate Name, 10-digit Phone + OTP (1234), and Email ID.</p>
+
+      <form id="register-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="reg-fullname">Full Name (Words only) <span class="required">*</span></label>
+            <input type="text" id="reg-fullname" class="form-control" placeholder="e.g. Rithik Kumar">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email ID <span class="required">*</span></label>
+            <input type="email" id="reg-email" class="form-control" placeholder="name@gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">10-Digit Mobile Number <span class="required">*</span></label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="reg-phone" class="form-control" maxlength="10" inputmode="numeric" placeholder="9845012345" style="flex:1; min-width:140px;">
+              <button type="button" id="reg-send-otp-btn" class="btn btn-outline-green btn-sm">Send OTP</button>
+              <button type="button" id="reg-resend-otp-btn" class="btn btn-secondary btn-sm" style="display:none;">Resend OTP</button>
+            </div>
+            <span class="form-hint" id="reg-otp-hint">Click Send OTP to receive OTP on mobile.</span>
+            <span class="form-hint" id="reg-otp-timer" style="color:var(--green-700); font-weight:600;"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-otp">Enter OTP (Demo: 1234) <span class="required">*</span></label>
+            <input type="number" id="reg-otp" class="form-control" placeholder="1234">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-role">Role <span class="required">*</span></label>
+            <select id="reg-role" class="form-select">
+              <option value="donor">Food Donor</option>
+              <option value="receiver">Orphanage / Old-Age Home / Animal Shelter</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-org">Organization / Village Name (Words only) <span class="required">*</span></label>
+            <input type="text" id="reg-org" class="form-control" placeholder="e.g. Halebidu Hope Home">
+          </div>
+
+          <div class="form-group" id="receiver-type-group" style="display:none;">
+            <label class="form-label" for="reg-org-type">Receiver / Shelter Type</label>
+            <select id="reg-org-type" class="form-select">
+              <option value="Orphanage">Orphanage</option>
+              <option value="Old-Age Home">Old-Age Home</option>
+              <option value="Shelter">Shelter</option>
+              <option value="Pig Shed">Pig Shed (Animal Shelter)</option>
+              <option value="Cow Shelter">Cow Shelter (Goshala)</option>
+              <option value="Dog Shelter">Dog Shelter</option>
+              <option value="Mixed">Mixed Animal Shelter</option>
+            </select>
+          </div>
+          <div class="form-group" id="receiver-people-group" style="display:none;">
+            <label class="form-label" for="reg-people">Capacity (People / Animals)</label>
+            <input type="number" id="reg-people" class="form-control" value="40">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-pincode">6-Digit Pincode</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="reg-pincode" class="form-control" maxlength="6" inputmode="numeric" value="560001">
+              <button type="button" id="reg-pin-btn" class="btn btn-outline-green btn-sm">Lookup</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-city">City / Village (Words only)</label>
+            <input type="text" id="reg-city" class="form-control" value="Bengaluru">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-taluk">Taluk</label>
+            <input type="text" id="reg-taluk" class="form-control" value="Bengaluru North Taluk">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-district">District</label>
+            <input type="text" id="reg-district" class="form-control" value="Bengaluru Urban">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-state">State</label>
+            <input type="text" id="reg-state" class="form-control" value="Karnataka">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-address">Address</label>
+            <input type="text" id="reg-address" class="form-control" value="Main Road">
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Verify OTP &amp; Complete Registration</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pincode.js"></script>
+  <script>
+    (function () {
+      FoodWiseI18n.renderLanguageBar('reg-lang-slot');
+      const params = new URLSearchParams(window.location.search);
+      const roleSelect = document.getElementById('reg-role');
+      if (params.get('role') && ['donor', 'receiver', 'ngo', 'volunteer_helper'].includes(params.get('role'))) {
+        roleSelect.value = params.get('role');
+      }
+      if (params.get('pincode')) document.getElementById('reg-pincode').value = params.get('pincode');
+      if (params.get('taluk')) document.getElementById('reg-taluk').value = params.get('taluk');
+      if (params.get('district')) document.getElementById('reg-district').value = params.get('district');
+      if (params.get('state')) document.getElementById('reg-state').value = params.get('state');
+
+      function syncFields() {
+        const isRec = roleSelect.value === 'receiver';
+        document.getElementById('receiver-type-group').style.display = isRec ? 'flex' : 'none';
+        document.getElementById('receiver-people-group').style.display = isRec ? 'flex' : 'none';
+      }
+      roleSelect.addEventListener('change', syncFields);
+      syncFields();
+
+      document.getElementById('reg-pin-btn').addEventListener('click', async () => {
+        const pinEl = document.getElementById('reg-pincode');
+        const info = await FoodWisePincode.lookupPincode(pinEl.value);
+        if (!info.valid) {
+          FoodWiseApp.showPopup(info.error, 'Invalid Pincode', 'error');
+          return;
+        }
+        document.getElementById('reg-city').value = info.area.replace(/[^A-Za-z ]/g, ' ').trim() || info.district;
+        document.getElementById('reg-taluk').value = info.taluk || '';
+        document.getElementById('reg-district').value = info.district;
+        document.getElementById('reg-state').value = info.state;
+      });
+
+      let sentOtp = null;
+      let sentPhone = '';
+      let regOtpTimer = null;
+      const regSendOtpBtn = document.getElementById('reg-send-otp-btn');
+      const regResendOtpBtn = document.getElementById('reg-resend-otp-btn');
+      const regOtpHint = document.getElementById('reg-otp-hint');
+      const regOtpTimerEl = document.getElementById('reg-otp-timer');
+
+      function sendRegOtpSms() {
+        const ph = FoodWiseApp.validatePhoneField(document.getElementById('reg-phone'));
+        if (!ph) return;
+        const db = FoodWiseStorage.getDB();
+        if (db.users.some(u => String(u.phone || '').replace(/\D/g, '').slice(-10) === ph)) {
+          FoodWiseApp.flagInvalidField(document.getElementById('reg-phone'), 'Same phone cannot re-register.', false);
+          return;
+        }
+        sentOtp = '1234';
+        sentPhone = ph;
+        document.getElementById('reg-otp').value = '1234';
+        regOtpHint.textContent = 'Demo OTP sent to +91 number: 1234 (Mobile: +91 ' + ph + ')';
+        FoodWiseApp.showSmsOtpToast(ph, '1234');
+        regSendOtpBtn.style.display = 'none';
+        regResendOtpBtn.style.display = 'inline-flex';
+        regResendOtpBtn.disabled = true;
+        let secs = 30;
+        if (regOtpTimer) clearInterval(regOtpTimer);
+        regOtpTimerEl.textContent = 'Resend OTP available in ' + secs + 's';
+        regOtpTimer = setInterval(() => {
+          secs--;
+          if (secs <= 0) {
+            clearInterval(regOtpTimer);
+            regOtpTimerEl.textContent = 'Did not get SMS? Click Resend OTP.';
+            regResendOtpBtn.disabled = false;
+          } else {
+            regOtpTimerEl.textContent = 'Resend OTP available in ' + secs + 's';
+          }
+        }, 1000);
+      }
+
+      regSendOtpBtn.addEventListener('click', sendRegOtpSms);
+      regResendOtpBtn.addEventListener('click', sendRegOtpSms);
+
+      document.getElementById('register-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const nameEl = document.getElementById('reg-fullname');
+        const emailEl = document.getElementById('reg-email');
+        const phoneEl = document.getElementById('reg-phone');
+        const otpEl = document.getElementById('reg-otp');
+        const orgEl = document.getElementById('reg-org');
+        const cityEl = document.getElementById('reg-city');
+        const pplEl = document.getElementById('reg-people');
+        const pinEl = document.getElementById('reg-pincode');
+
+        if (!FoodWiseApp.validateWordsOnly(nameEl, 'Name', 'Rithik')) return;
+        if (!FoodWiseApp.validateEmailField(emailEl)) return;
+        const cleanPhone = FoodWiseApp.validatePhoneField(phoneEl);
+        if (!cleanPhone) return;
+        if (!FoodWiseApp.validatePositiveNumber(otpEl, 'OTP', true)) return;
+        if (!FoodWiseApp.validateWordsOnly(orgEl, 'Orphanage / Organization Name', 'Halebidu Hope Home')) return;
+        if (!FoodWiseApp.validateWordsOnly(cityEl, 'City / Village', 'Yelahanka')) return;
+        if (!FoodWiseApp.validatePositiveNumber(pinEl, 'Pincode', true)) return;
+
+        if (roleSelect.value === 'receiver' && !FoodWiseApp.validatePositiveNumber(pplEl, 'Capacity', true)) return;
+
+        if (!sentOtp || sentPhone !== cleanPhone) {
+          FoodWiseApp.showPopup('Please click [Send OTP] first.', 'OTP Required', 'error');
+          return;
+        }
+        if (String(otpEl.value).trim() !== sentOtp) {
+          FoodWiseApp.flagInvalidField(otpEl, 'Wrong OTP', true);
+          return;
+        }
+
+        const db = FoodWiseStorage.getDB();
+        const emailVal = emailEl.value.trim();
+        if (db.users.some(u => (u.email || '').toLowerCase() === emailVal.toLowerCase())) {
+          FoodWiseApp.flagInvalidField(emailEl, 'Email already registered.', false);
+          return;
+        }
+
+        const role = roleSelect.value;
+        const orgType = document.getElementById('reg-org-type').value;
+        const isAnimal = role === 'receiver' && FoodWiseStorage.ANIMAL_SHELTER_TYPES.includes(orgType);
+
+        const newUser = {
+          id: FoodWiseStorage.generateId(role),
+          fullName: nameEl.value.trim(),
+          email: emailVal,
+          password: 'otp-verified',
+          phone: cleanPhone,
+          role,
+          receiverCategory: role === 'receiver' ? (isAnimal ? 'animal' : 'human') : undefined,
+          organizationType: role === 'receiver' ? orgType : undefined,
+          organizationName: orgEl.value.trim(),
+          venueName: orgEl.value.trim(),
+          address: document.getElementById('reg-address').value.trim(),
+          area: cityEl.value.trim(),
+          city: cityEl.value.trim(),
+          pincode: pinEl.value.trim(),
+          taluk: document.getElementById('reg-taluk').value.trim(),
+          district: document.getElementById('reg-district').value.trim(),
+          state: document.getElementById('reg-state').value.trim(),
+          numberOfPeople: role === 'receiver' ? Number(pplEl.value) : undefined,
+          numberOfAnimals: isAnimal ? Number(pplEl.value) : undefined,
+          foodAccepted: isAnimal ? 'Veg Only' : 'All Safe Food',
+          trustScore: 50,
+          successCount: 0,
+          fakeCount: 0,
+          otpVerified: true,
+          blocked: false,
+          createdAt: new Date().toISOString()
+        };
+
+        db.users.push(newUser);
+        FoodWiseStorage.saveDB(db);
+        FoodWiseStorage.setSession(newUser);
+        FoodWiseApp.showToast('Registered & OTP Verified!');
+        window.location.href = 'index.html';
+      });
+    })();
+  </script>
+</body>
+</html>

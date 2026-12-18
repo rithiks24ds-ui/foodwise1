@@ -1,0 +1,12 @@
+{
+  "modelName": "FoodWise-FreshNet-MobileNetV2-Blueprint",
+  "version": "1.0.0-demo",
+  "totalReferencePhotos": 227790,
+  "datasets": [
+    { "name": "Food-101", "photos": 101000, "classes": 101 },
+    { "name": "Food Freshness", "photos": 70000, "classes": 3 },
+    { "name": "Waste Segregation", "photos": 56790, "classes": 2 }
+  ],
+  "outputClasses": ["LIKELY_FRESH_GREEN", "USE_WITH_CAUTION_YELLOW", "NOT_SUITABLE_RED"],
+  "note": "Frontend scoring uses deterministic rule-based checks + 2,27,790 reference photo metadata; train_model.py holds the TensorFlow training script."
+}

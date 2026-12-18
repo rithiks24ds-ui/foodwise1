@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>FoodWise — AI-Based Food Waste Management System</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <!-- 5-Language Top Bar (Always accessible, including for illiterate users) -->
+  <div id="top-lang-slot"></div>
+
+  <!-- ======================================================================
+       LOGIN-FIRST GATE (Visible when NOT logged in; hides entire website)
+       ====================================================================== -->
+  <section id="login-gate-shell" class="login-gate-backdrop" style="display:none;">
+    <!-- Game-Like 3D Floating Illustrations with Parallax -->
+    <div class="floating-3d-stage" aria-hidden="true">
+      <img src="images/3d/thali-hero.jpg" alt="" class="float-3d-item float-3d-thali">
+      <img src="images/3d/donor-box.jpg" alt="" class="float-3d-item float-3d-donor">
+      <img src="images/3d/children-care.jpg" alt="" class="float-3d-item float-3d-kids">
+      <img src="images/3d/camera-scan.jpg" alt="" class="float-3d-item float-3d-scan">
+    </div>
+    <div class="floating-decor" aria-hidden="true">
+      <span>🌿</span><span>🍛</span><span>🥗</span><span>🍚</span><span>🥕</span><span>🍅</span>
+    </div>
+    <!-- Illiterate People No-Login Call / WhatsApp Banner (No Mic / No Speaker) -->
+    <div class="illiterate-helpline-banner card-3d">
+      <div style="font-weight:700; font-size:0.95rem;" data-i18n="cant_read_banner">
+        Cannot Read? Just Call 90000 00000 / WhatsApp / Missed Call - We will call back
+      </div>
+      <div class="illiterate-helpline-actions" style="align-items:center;">
+        <a href="tel:9000000000" class="btn btn-primary btn-sm" data-i18n="call_ngo_btn">📞 Call 90000 00000</a>
+        <a href="https://wa.me/919000000000?text=Hello%20FoodWise%20I%20want%20to%20donate%20food" target="_blank" rel="noopener" class="btn btn-blue btn-sm" data-i18n="wa_btn">💬 WhatsApp</a>
+        <button type="button" id="gate-missed-call-btn" class="btn btn-warning btn-sm" data-i18n="missed_call_btn">📲 Missed Call</button>
+        <a href="ivr-demo.html" class="btn btn-secondary btn-sm" data-i18n="ivr_demo">☎️ Helpline</a>
+      </div>
+    </div>
+
+    <div class="login-gate-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <div class="brand-logo">
+          <span class="brand-icon">🌿</span>
+          <span>FoodWise</span>
+        </div>
+        <span class="badge badge-green">🔒 Login First</span>
+      </div>
+
+      <h2 style="font-size:1.35rem; margin-bottom:4px;" data-i18n="login_title">Welcome to FoodWise</h2>
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;" data-i18n="login_sub">
+        Login or Register to open the FoodWise Surplus Rescue Portal
+      </p>
+
+      <div class="tabs-bar" style="margin-bottom:16px;">
+        <button type="button" class="tab-btn active" id="tab-btn-old" data-i18n="tab_old_login">Old User Login</button>
+        <button type="button" class="tab-btn" id="tab-btn-new" data-i18n="tab_new_reg">New Register</button>
+      </div>
+
+      <!-- OLD USER LOGIN (ONLY Email ID + Auto-filled Name, No OTP) -->
+      <form id="old-login-form" novalidate>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="old-email"><span data-i18n="lbl_email">Email ID</span> <span class="required">*</span></label>
+          <input type="email" id="old-email" class="form-control" placeholder="donor@foodwise.demo">
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="old-name" data-i18n="lbl_name_auto">Name (Auto-filled from saved account)</label>
+          <input type="text" id="old-name" class="form-control" placeholder="..." readonly style="background:var(--bg-light);">
+        </div>
+        <div id="old-welcome-msg" class="alert alert-success" style="display:none; margin-bottom:12px;"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="btn_login_open">Login &amp; Open FoodWise</button>
+      </form>
+
+      <!-- NEW REGISTER (ONLY Name + Phone Number + Email ID + Role + OTP 1234) -->
+      <form id="new-register-form" style="display:none;" novalidate>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="new-name"><span data-i18n="lbl_full_name">Full Name (Words only)</span> <span class="required">*</span></label>
+          <input type="text" id="new-name" class="form-control" placeholder="e.g. Rithik Kumar">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="new-phone"><span data-i18n="lbl_phone">10-Digit Mobile Number</span> <span class="required">*</span></label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="new-phone" class="form-control" maxlength="10" inputmode="numeric" placeholder="e.g. 9845012345" style="flex:1; min-width:160px;">
+            <button type="button" id="btn-send-otp" class="btn btn-outline-green btn-sm" data-i18n="btn_send_otp">Send OTP</button>
+            <button type="button" id="btn-resend-otp" class="btn btn-secondary btn-sm" style="display:none;" data-i18n="btn_resend_otp">Resend OTP</button>
+          </div>
+          <span class="form-hint" id="otp-hint">Click Send OTP to receive OTP on your mobile.</span>
+          <span class="form-hint" id="otp-timer-hint" style="color:var(--green-700); font-weight:600;"></span>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="new-otp" style="display:flex; align-items:center; gap:6px;"><span class="icon-3d-badge icon-3d-lock" style="width:24px; height:24px; font-size:0.75rem; border-radius:7px;">🔒</span> <span data-i18n="lbl_otp">Enter 4-Digit OTP</span> <span class="required">*</span></label>
+          <input type="number" id="new-otp" class="form-control" placeholder="1234">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="new-email"><span data-i18n="lbl_email">Email ID</span> <span class="required">*</span></label>
+          <input type="email" id="new-email" class="form-control" placeholder="e.g. name@gmail.com">
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" for="new-role"><span data-i18n="lbl_role">Role</span> <span class="required">*</span></label>
+          <select id="new-role" class="form-select">
+            <option value="donor" data-i18n="role_donor_opt">Food Donor</option>
+            <option value="receiver" data-i18n="role_rec_opt">Orphanage / Old-Age Home / Animal Shelter</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="btn_verify_reg">Verify OTP &amp; Register</button>
+      </form>
+
+      <div class="divider-text" data-i18n="quick_login">Quick Login</div>
+      <div class="demo-login-grid">
+        <button type="button" class="demo-btn" data-demo-email="donor@foodwise.demo">🍲 Donor (Trusted)</button>
+        <button type="button" class="demo-btn" data-demo-email="karthik.events@foodwise.demo">🆕 New Donor</button>
+        <button type="button" class="demo-btn" data-demo-email="receiver@foodwise.demo" style="grid-column: span 2;">🏠 Receiver (Orphanage / Shelter)</button>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="gate-install-btn" class="btn btn-secondary btn-sm" data-i18n="install_app">📲 Install App</button>
+        <button type="button" id="gate-reset-btn" class="btn btn-secondary btn-sm" data-i18n="reset_data">🔄 Reset Saved Data</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MAIN WEBSITE SHELL (Hidden until logged in!)
+       ====================================================================== -->
+  <div id="main-website-shell" style="display:none;">
+    <nav class="landing-nav">
+      <div class="landing-nav-inner">
+        <a href="index.html" class="brand-logo">
+          <span class="brand-icon">🌿</span>
+          <span>FoodWise</span>
+        </a>
+        <div class="nav-actions">
+          <span class="user-pill" id="home-user-pill"></span>
+          <a href="#" id="home-mypage-link" class="btn btn-primary btn-sm" data-i18n="nav_my_page">My Page</a>
+          <a href="references.html" class="btn btn-secondary btn-sm" data-i18n="references">References</a>
+          <a href="ivr-demo.html" class="btn btn-secondary btn-sm" data-i18n="ivr_demo">Helpline</a>
+          <a href="poster.html" class="btn btn-secondary btn-sm" data-i18n="poster">Poster</a>
+          <button type="button" id="home-logout-btn" class="btn btn-outline-danger btn-sm" data-i18n="logout">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="simple-main">
+      <!-- Main Page Hero with 3D Game-Style Cards (NO NGO Card / NO Standalone Camera) -->
+      <section class="hero-photo-banner">
+        <h1 data-i18n="hero_title">Don't Waste Food. Feed Someone.</h1>
+        <p data-i18n="hero_sub">Have extra food? Donate it. Need food? Request it.</p>
+
+        <div class="role-photo-grid">
+          <a href="donor/add-donation.html" class="role-photo-card card-3d" id="card-donate-food">
+            <img src="images/3d/donor-box.jpg" alt="3D Donate Food Box" loading="lazy">
+            <div class="role-photo-btn donate">
+              <span class="icon-3d-badge icon-3d-plate" style="width:34px; height:34px; font-size:1.1rem; border-radius:10px;">🍽️</span>
+              <span data-i18n="btn_donate">I Want to Donate Food</span>
+            </div>
+          </a>
+
+          <a href="receiver/dashboard.html" class="role-photo-card card-3d" id="card-need-food">
+            <img src="images/3d/children-care.jpg" alt="3D Children Sharing Food" loading="lazy">
+            <div class="role-photo-btn need">
+              <span class="icon-3d-badge icon-3d-phone" style="width:34px; height:34px; font-size:1.1rem; border-radius:10px;">🏠</span>
+              <span data-i18n="btn_need">I Need Food</span>
+            </div>
+          </a>
+
+          <a href="#pincode-section" class="role-photo-card card-3d" id="card-animal-shelters">
+            <img src="images/3d/animal-shelter.jpg" alt="3D Pig & Cow Animal Shelter" loading="lazy">
+            <div class="role-photo-btn" style="background:linear-gradient(135deg, #d97706, #b45309);">
+              <span class="icon-3d-badge icon-3d-lock" style="width:34px; height:34px; font-size:1.1rem; border-radius:10px;">🐄</span>
+              <span data-i18n="btn_animal">Animal Shelters / Pig Sheds</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- All-India Pincode Search (Clean Google-Style Box) -->
+      <section id="pincode-section">
+        <div id="home-pincode-explorer"></div>
+      </section>
+
+      <!-- 3D AI Scan Preview + Zero-Waste Highlight Cards -->
+      <section class="animal-dual-banners card card-3d section-bg-animal" style="padding:18px;">
+        <div class="animal-photo-tile card-3d">
+          <img src="images/3d/camera-scan.jpg" alt="3D AI Food Scan inside Donate Flow" loading="lazy">
+          <div style="padding:14px;">
+            <span class="badge badge-green">Inside Donate Food</span>
+            <h3 style="font-size:1.05rem; margin-top:6px;">3D Smart Camera Freshness Check</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Inside Donor Add Food, scan your meal against 2,27,790+ reference photos before automatic NGO alert.</p>
+          </div>
+        </div>
+        <div class="animal-photo-tile card-3d">
+          <img src="images/3d/animal-shelter.jpg" alt="Zero-Waste Cow & Pig Shelter" loading="lazy">
+          <div style="padding:14px;">
+            <span class="badge badge-animal">Zero-Waste Step 2</span>
+            <h3 style="font-size:1.05rem; margin-top:6px;">Goshalas &amp; Pig Sheds</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Safe surplus food for animals only when Donor selects — feeding livestock &amp; zero compost waste.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works in 3 Steps -->
+      <section>
+        <h2 style="font-size:1.35rem; margin-bottom:14px; text-align:center;" data-i18n="how_it_works">How It Works in 3 Steps</h2>
+        <div class="steps-3-grid">
+          <div class="step-3-card card-3d">
+            <div class="step-3-num">1</div>
+            <h3 style="font-size:1.02rem; margin-bottom:6px;" data-i18n="step1_title">Donor adds food + Camera Check</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary);" data-i18n="step1_desc">Enter food details, check freshness with live camera inside Donate Food, and share your pincode.</p>
+          </div>
+          <div class="step-3-card card-3d">
+            <div class="step-3-num">2</div>
+            <h3 style="font-size:1.02rem; margin-bottom:6px;" data-i18n="step2_title">FoodWise alerts nearest NGO automatically</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary);" data-i18n="step2_desc">Our system immediately sends SMS &amp; WhatsApp alert to the nearest NGO and assigns a pickup volunteer.</p>
+          </div>
+          <div class="step-3-card card-3d">
+            <div class="step-3-num">3</div>
+            <h3 style="font-size:1.02rem; margin-bottom:6px;" data-i18n="step3_title">Volunteer delivers, Receiver confirms</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary);" data-i18n="step3_desc">Volunteer collects food with Pickup OTP and delivers to orphanage or animal shelter.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- If No Receiver? -->
+      <section class="no-receiver-box">
+        <span style="font-size:1.5rem;">⏳</span>
+        <div>
+          <h2 style="font-size:1.08rem; margin-bottom:4px; color:#854d0e;" data-i18n="no_rec_title">If No Receiver?</h2>
+          <p style="font-size:0.92rem; color:#713f12;" data-i18n="no_rec_desc">
+            If no receiver found, food stays with you. We will NOT auto-transfer. You will see 'Waiting for Receiver'.
+          </p>
+        </div>
+      </section>
+
+      <!-- Impact Leaderboard & Carbon Saved -->
+      <section class="card" id="impact-leaderboard-card"></section>
+    </main>
+
+    <footer class="simple-footer">
+      FoodWise | <span data-i18n="footer_disclaimer">AI is for reference. Final decision by Human Verification.</span> |
+      <a href="references.html"><strong data-i18n="footer_refs">References (2,27,790+ AI Photos)</strong></a> |
+      <a href="poster.html"><strong data-i18n="poster">Printable Poster</strong></a>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pincode.js"></script>
+  <script>
+    (function () {
+      FoodWiseStorage.syncExpiredDonations();
+      FoodWiseI18n.renderLanguageBar('top-lang-slot');
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('msg') === 'login_first') {
+        FoodWiseApp.showPopup('Please Login First. Website will open after login.', 'Login Required', 'warning');
+      }
+
+      const gateShell = document.getElementById('login-gate-shell');
+      const mainShell = document.getElementById('main-website-shell');
+
+      const tabOld = document.getElementById('tab-btn-old');
+      const tabNew = document.getElementById('tab-btn-new');
+      const oldForm = document.getElementById('old-login-form');
+      const newForm = document.getElementById('new-register-form');
+
+      let sentOtp = null;
+      let otpPhoneForSent = '';
+
+      function switchAuthTab(mode) {
+        const isOld = mode === 'old';
+        tabOld.classList.toggle('active', isOld);
+        tabNew.classList.toggle('active', !isOld);
+        oldForm.style.display = isOld ? 'block' : 'none';
+        newForm.style.display = isOld ? 'none' : 'block';
+      }
+
+      tabOld.addEventListener('click', () => switchAuthTab('old'));
+      tabNew.addEventListener('click', () => switchAuthTab('new'));
+
+      // Old User Login: Auto-fill Name when Email ID matches saved data
+      const oldEmailEl = document.getElementById('old-email');
+      const oldNameEl = document.getElementById('old-name');
+      const oldWelcomeEl = document.getElementById('old-welcome-msg');
+
+      function checkOldUserEmail() {
+        const em = oldEmailEl.value.trim().toLowerCase();
+        const db = FoodWiseStorage.getDB();
+        const found = db.users.find(u => (u.email || '').toLowerCase() === em);
+        if (found) {
+          oldNameEl.value = found.fullName;
+          oldWelcomeEl.style.display = 'flex';
+          oldWelcomeEl.innerHTML = `<span>👋</span><div>Welcome back, <strong>${FoodWiseApp.escapeHTML(found.fullName)}</strong>! (${FoodWiseApp.escapeHTML(found.role.toUpperCase())})</div>`;
+        } else {
+          oldNameEl.value = '';
+          oldWelcomeEl.style.display = 'none';
+        }
+        return found || null;
+      }
+
+      oldEmailEl.addEventListener('input', checkOldUserEmail);
+      oldEmailEl.addEventListener('blur', checkOldUserEmail);
+
+      oldForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!FoodWiseApp.validateEmailField(oldEmailEl)) return;
+        const found = checkOldUserEmail();
+        if (!found) {
+          FoodWiseApp.showPopup('Not Registered. Please Register as New User.', 'Account Not Found', 'error');
+          switchAuthTab('new');
+          return;
+        }
+        if (found.blocked) {
+          FoodWiseApp.showPopup('Account Blocked due to repeated fake pickups. Contact Admin.', 'Blocked', 'error');
+          return;
+        }
+        FoodWiseStorage.setSession(found);
+        FoodWiseApp.showToast('Welcome back, ' + found.fullName + '!');
+        renderAuthState();
+      });
+
+      // New Register: Send OTP (SMS-style popup + auto-fill + 30s countdown + Resend OTP)
+      const newNameEl = document.getElementById('new-name');
+      const newPhoneEl = document.getElementById('new-phone');
+      const newOtpEl = document.getElementById('new-otp');
+      const newEmailEl = document.getElementById('new-email');
+      const newRoleEl = document.getElementById('new-role');
+      const sendOtpBtn = document.getElementById('btn-send-otp');
+      const resendOtpBtn = document.getElementById('btn-resend-otp');
+      const otpHintEl = document.getElementById('otp-hint');
+      const otpTimerHintEl = document.getElementById('otp-timer-hint');
+      let otpTimerInterval = null;
+
+      function dispatchOtpSms() {
+        const cleanPhone = FoodWiseApp.validatePhoneField(newPhoneEl);
+        if (!cleanPhone) return;
+        const db = FoodWiseStorage.getDB();
+        if (db.users.some(u => String(u.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone)) {
+          FoodWiseApp.flagInvalidField(newPhoneEl, 'This mobile number is already registered or blocked. Same phone cannot re-register.', false);
+          return;
+        }
+        sentOtp = '1234';
+        otpPhoneForSent = cleanPhone;
+        newOtpEl.value = '1234';
+        otpHintEl.textContent = 'Demo OTP sent to +91 number: 1234 (Mobile: +91 ' + cleanPhone + ')';
+        FoodWiseApp.showSmsOtpToast(cleanPhone, '1234');
+        sendOtpBtn.style.display = 'none';
+        resendOtpBtn.style.display = 'inline-flex';
+        resendOtpBtn.disabled = true;
+        let secs = 30;
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+        otpTimerHintEl.textContent = 'Resend OTP available in ' + secs + 's';
+        otpTimerInterval = setInterval(() => {
+          secs--;
+          if (secs <= 0) {
+            clearInterval(otpTimerInterval);
+            otpTimerHintEl.textContent = 'Did not get SMS? You can click Resend OTP.';
+            resendOtpBtn.disabled = false;
+          } else {
+            otpTimerHintEl.textContent = 'Resend OTP available in ' + secs + 's';
+          }
+        }, 1000);
+      }
+
+      sendOtpBtn.addEventListener('click', dispatchOtpSms);
+      resendOtpBtn.addEventListener('click', dispatchOtpSms);
+
+      newForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!FoodWiseApp.validateWordsOnly(newNameEl, 'Name', 'Rithik')) return;
+        const cleanPhone = FoodWiseApp.validatePhoneField(newPhoneEl);
+        if (!cleanPhone) return;
+        if (!FoodWiseApp.validatePositiveNumber(newOtpEl, 'OTP', true)) return;
+        if (!FoodWiseApp.validateEmailField(newEmailEl)) return;
+
+        if (!sentOtp || otpPhoneForSent !== cleanPhone) {
+          FoodWiseApp.showPopup('Please click [Send OTP] first and verify your mobile number.', 'OTP Required', 'error');
+          return;
+        }
+        if (String(newOtpEl.value).trim() !== sentOtp) {
+          FoodWiseApp.flagInvalidField(newOtpEl, 'Wrong OTP', true);
+          return;
+        }
+
+        const db = FoodWiseStorage.getDB();
+        const emailVal = newEmailEl.value.trim();
+        if (db.users.some(u => (u.email || '').toLowerCase() === emailVal.toLowerCase())) {
+          FoodWiseApp.flagInvalidField(newEmailEl, 'Email already registered. Please use Old User Login.', false);
+          return;
+        }
+        if (db.users.some(u => String(u.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone)) {
+          FoodWiseApp.flagInvalidField(newPhoneEl, 'Same phone cannot re-register.', false);
+          return;
+        }
+
+        const role = newRoleEl.value;
+        const fullName = newNameEl.value.trim();
+        const createdUser = {
+          id: FoodWiseStorage.generateId(role),
+          fullName,
+          email: emailVal,
+          password: 'otp-verified',
+          phone: cleanPhone,
+          role,
+          receiverCategory: role === 'receiver' ? 'human' : undefined,
+          organizationType: role === 'receiver' ? 'Orphanage' : undefined,
+          organizationName: fullName + ' ' + role.toUpperCase(),
+          venueName: fullName,
+          address: 'Local Area',
+          area: 'MG Road',
+          city: 'Bengaluru',
+          pincode: '560001',
+          taluk: 'Bengaluru North Taluk',
+          district: 'Bengaluru Urban',
+          state: 'Karnataka',
+          numberOfPeople: role === 'receiver' ? 35 : undefined,
+          trustScore: 50,
+          successCount: 0,
+          fakeCount: 0,
+          otpVerified: true,
+          blocked: false,
+          createdAt: new Date().toISOString()
+        };
+
+        db.users.push(createdUser);
+        FoodWiseStorage.saveDB(db);
+        FoodWiseStorage.setSession(createdUser);
+        FoodWiseApp.showToast('OTP Verified! Welcome to FoodWise, ' + fullName);
+        renderAuthState();
+      });
+
+      // Demo quick login buttons
+      document.querySelectorAll('[data-demo-email]').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const email = this.getAttribute('data-demo-email');
+          const db = FoodWiseStorage.getDB();
+          const user = db.users.find(u => u.email === email);
+          if (user) {
+            FoodWiseStorage.setSession(user);
+            FoodWiseApp.showToast('Logged in as ' + user.fullName);
+            renderAuthState();
+          }
+        });
+      });
+
+      // Illiterate helpline actions on login gate (work WITHOUT login)
+      document.getElementById('gate-missed-call-btn').addEventListener('click', () => {
+        FoodWiseApp.showPopup('Missed Call registered to 90000 00000! Our volunteer will call you back in 5 minutes.', 'Missed Call Received', 'success');
+      });
+      document.getElementById('gate-install-btn').addEventListener('click', FoodWiseApp.triggerInstallApp);
+      document.getElementById('gate-reset-btn').addEventListener('click', () => {
+        if (confirm('Reset all saved FoodWise data?')) {
+          FoodWiseStorage.resetDB();
+          FoodWiseApp.showToast('FoodWise data reset!');
+          window.location.reload();
+        }
+      });
+
+      let mainMounted = false;
+      function renderAuthState() {
+        const user = FoodWiseStorage.getSession();
+        if (!user) {
+          gateShell.style.display = 'flex';
+          mainShell.style.display = 'none';
+          return;
+        }
+        gateShell.style.display = 'none';
+        mainShell.style.display = 'block';
+
+        const trust = FoodWiseApp.getUserTrustInfo(user);
+        document.getElementById('home-user-pill').innerHTML = `👤 ${FoodWiseApp.escapeHTML(user.fullName)} (${FoodWiseApp.escapeHTML(trust.category)})`;
+        document.getElementById('home-mypage-link').href = FoodWiseApp.getRoleDashboardUrl(user.role);
+
+        if (user.role === 'receiver') {
+          document.getElementById('card-donate-food').href = 'donor/add-donation.html';
+        }
+        document.getElementById('home-logout-btn').onclick = () => FoodWiseApp.logout();
+
+        if (!mainMounted) {
+          mainMounted = true;
+          const initialPinParam = params.get('searchPin') || '';
+          FoodWisePincode.mountPincodeExplorer('home-pincode-explorer', {
+            defaultTab: 'human',
+            initialPincode: initialPinParam,
+            donateHrefPrefix: 'donor/add-donation.html'
+          });
+          renderLeaderboard();
+          FoodWiseApp.init3DGameInteractions();
+          const animalJump = document.getElementById('card-animal-shelters');
+          if (animalJump) {
+            animalJump.addEventListener('click', () => {
+              const animalTab = document.querySelector('#home-pincode-explorer [data-tab="animal"]');
+              if (animalTab) animalTab.click();
+            });
+          }
+        }
+        FoodWiseI18n.applyTranslations();
+      }
+
+      function renderLeaderboard() {
+        const db = FoodWiseStorage.getDB();
+        const rescuedKg = db.donations
+          .filter(d => ['Delivered', 'Shelter Confirmed', 'Composted'].includes(d.status))
+          .reduce((s, d) => s + Number(d.quantityKg || 0), 0);
+        const co2SavedKg = (rescuedKg * 2.5).toFixed(1);
+        const topDonors = db.users
+          .filter(u => u.role === 'donor' || u.role === 'volunteer_helper')
+          .sort((a, b) => Number(b.trustScore || 0) - Number(a.trustScore || 0))
+          .slice(0, 3);
+
+        document.getElementById('impact-leaderboard-card').innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">🏆 Community Zero-Waste Leaderboard &amp; Carbon Saved</h2>
+            <span class="badge badge-green">🌍 ${co2SavedKg} kg CO₂e Prevented</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+            ${topDonors.map((d, i) => {
+              const tr = FoodWiseApp.getUserTrustInfo(d);
+              return `
+                <div style="background:var(--bg-light); border:1px solid var(--border); border-radius:10px; padding:12px;">
+                  <div style="font-weight:700;">#${i + 1} ${FoodWiseApp.escapeHTML(d.fullName)}</div>
+                  <div style="font-size:0.8rem; color:var(--text-secondary);">${FoodWiseApp.escapeHTML(d.organizationName)}</div>
+                  <div style="margin-top:6px;"><span class="badge ${tr.badgeCls}">${tr.category} • ${tr.trustScore} pts</span></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      renderAuthState();
+    })();
+  </script>
+</body>
+</html>

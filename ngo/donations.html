@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>All Donations (NGO) — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="filter-bar">
+          <input type="text" id="ngo-don-search" class="form-control search-input" placeholder="🔍 Search food, donor, venue, city...">
+          <select id="ngo-don-cat" class="form-select filter-select">
+            <option value="">All Categories</option>
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+            <option value="Bakery">Bakery</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Cooked Meal">Cooked Meal</option>
+            <option value="Packaged">Packaged</option>
+          </select>
+          <select id="ngo-don-city" class="form-select filter-select">
+            <option value="">All Cities</option>
+          </select>
+          <select id="ngo-don-status" class="form-select filter-select">
+            <option value="">All Statuses</option>
+            <option value="Available - Waiting for Receiver">Available - Waiting for Receiver</option>
+            <option value="Matched">Matched</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Volunteer Assigned">Volunteer Assigned</option>
+            <option value="Picked Up">Picked Up</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+            <option value="No Receiver Found - Donor Action Required">No Receiver Found</option>
+            <option value="Unsuitable">Unsuitable</option>
+          </select>
+        </div>
+
+        <section>
+          <h2 class="card-title" style="margin-bottom:12px;">Donation Cards View</h2>
+          <div id="ngo-donations-cards"></div>
+        </section>
+
+        <section>
+          <h2 class="card-title" style="margin-bottom:12px;">All Donations Table View</h2>
+          <div id="ngo-donations-table"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/ngo.js"></script>
+  <script>FoodWiseNGO.initNGODonationsPage();</script>
+</body>
+</html>

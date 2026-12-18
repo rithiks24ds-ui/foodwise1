@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Printable Awareness Posters (5 Languages) — FoodWise</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .poster-toolbar {
+      padding: 14px 20px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .poster-lang-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 18px auto 8px;
+    }
+    .poster-lang-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+      transition: all 0.15s ease;
+    }
+    .poster-lang-btn.active {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+    .poster-sheet {
+      background: #ffffff;
+      border: 6px solid #16a34a;
+      border-radius: 22px;
+      padding: 28px;
+      margin: 18px auto 28px;
+      max-width: 780px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+      page-break-after: always;
+    }
+    .poster-hero-img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin: 16px 0;
+      border: 3px solid #dcfce7;
+    }
+    .poster-call-box {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      border: 3px dashed #16a34a;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .poster-phone-big {
+      font-size: clamp(2rem, 6vw, 2.9rem);
+      font-weight: 900;
+      color: #dc2626;
+      letter-spacing: 0.03em;
+      margin: 8px 0;
+      display: block;
+      text-decoration: none;
+    }
+    .poster-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .poster-qr-box {
+      width: 108px;
+      height: 108px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 640px) {
+      .poster-bottom-row { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .poster-sheet { box-shadow: none; margin: 0 auto 20px; border-width: 4px; }
+    }
+  </style>
+</head>
+<body style="background:#f1f5f9;">
+  <div class="poster-toolbar no-print">
+    <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back to FoodWise</a>
+    <div style="font-weight:700; font-size:0.95rem;">FoodWise Printable Awareness Posters (5 Languages)</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="btn-download-poster" class="btn btn-blue btn-sm">⬇️ Download Poster</button>
+      <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">🖨️ Print Poster</button>
+    </div>
+  </div>
+
+  <div class="poster-lang-pills no-print" id="poster-lang-selector">
+    <button type="button" class="poster-lang-btn active" data-poster-lang="en">English</button>
+    <button type="button" class="poster-lang-btn" data-poster-lang="kn">ಕನ್ನಡ (Kannada)</button>
+    <button type="button" class="poster-lang-btn" data-poster-lang="ta">தமிழ் (Tamil)</button>
+    <button type="button" class="poster-lang-btn" data-poster-lang="te">తెలుగు (Telugu)</button>
+    <button type="button" class="poster-lang-btn" data-poster-lang="hi">हिंदी (Hindi)</button>
+    <button type="button" class="poster-lang-btn" data-poster-lang="all">All 5 Posters</button>
+  </div>
+
+  <main class="page-container" style="padding-top:6px;" id="posters-stage"></main>
+
+  <script>
+    (function () {
+      const POSTERS = {
+        en: {
+          code: 'en',
+          langLabel: 'English',
+          brandTitle: '🌿 FoodWise — Zero Food Waste',
+          headline: "Extra Food? Don't Waste. Call Us!",
+          subline: 'Wedding, Hotel, Party or Home Leftover Food? Feed Hungry Children & Animals.',
+          callDesc: 'Give 1 Call or Missed Call — Free Volunteer Pickup at Your Doorstep!',
+          waLabel: 'WhatsApp Voice Message: +91 90000 00000',
+          step1: '🍲 1. Call Us / Photo',
+          step2: '🏠 2. Nearby Orphanage',
+          step3: '🐄 3. Goshala / Pig Shed',
+          qrHint: 'Scan to Call or Donate'
+        },
+        kn: {
+          code: 'kn',
+          langLabel: 'ಕನ್ನಡ (Kannada)',
+          brandTitle: '🌿 ಫುಡ್‌ವೈಸ್ (FoodWise) — ಆಹಾರ ಉಳಿಸಿ',
+          headline: 'ಹೆಚ್ಚುವರಿ ಆಹಾರವಿದೆಯೇ? ವ್ಯರ್ಥ ಮಾಡಬೇಡಿ. ನಮಗೆ ಕರೆ ಮಾಡಿ!',
+          subline: 'ಮದುವೆ, ಹೋಟೆಲ್, ಕಾರ್ಯಕ್ರಮ ಅಥವಾ ಮನೆಯ ಆಹಾರವನ್ನು ಹಸಿದ ಮಕ್ಕಳಿಗೆ ನೀಡಿ.',
+          callDesc: 'ಒಂದು ಕರೆ ಅಥವಾ ಮಿಸ್ಡ್ ಕಾಲ್ ನೀಡಿ — ಸ್ವಯಂಸೇವಕರು ಉಚಿತವಾಗಿ ಬಂದು ಪಡೆಯುತ್ತಾರೆ!',
+          waLabel: 'ವಾಟ್ಸಾಪ್ ವಾಯ್ಸ್ ಸಂದೇಶ: +91 90000 00000',
+          step1: '🍲 1. ಕರೆ ಮಾಡಿ / ಫೋಟೋ',
+          step2: '🏠 2. ಹತ್ತಿರದ ಅನಾಥಾಶ್ರಮ',
+          step3: '🐄 3. ಗೋಶಾಲೆ / ಪ್ರಾಣಿ ಆಶ್ರಯ',
+          qrHint: 'ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಕರೆ ಮಾಡಿ'
+        },
+        ta: {
+          code: 'ta',
+          langLabel: 'தமிழ் (Tamil)',
+          brandTitle: '🌿 ஃபுட்வைஸ் (FoodWise) — உணவை வீணாக்காதீர்கள்',
+          headline: 'மிச்ச உணவு உள்ளதா? வீணாக்காதீர்கள். எங்களை அழையுங்கள்!',
+          subline: 'திருமணம், ஹோட்டல் அல்லது வீட்டு உணவைப் பசித்த குழந்தைகளுக்கு வழங்குங்கள்.',
+          callDesc: 'ஒரு கால் அல்லது மிஸ்டு கால் கொடுங்கள் — தன்னார்வலர்கள் இலவசமாக வந்து எடுப்பார்கள்!',
+          waLabel: 'வாட்ஸ்அப் குரல் செய்தி: +91 90000 00000',
+          step1: '🍲 1. அழைப்பு / புகைப்படம்',
+          step2: '🏠 2. அருகிலுள்ள அனாதை இல்லம்',
+          step3: '🐄 3. கோசாலை / விலங்கு காப்பகம்',
+          qrHint: 'ஸ்கேன் செய்து அழைக்கவும்'
+        },
+        te: {
+          code: 'te',
+          langLabel: 'తెలుగు (Telugu)',
+          brandTitle: '🌿 ఫుడ్‌వైస్ (FoodWise) — ఆహారాన్ని వృథా చేయకండి',
+          headline: 'మిగిలిన ఆహారం ఉందా? వృథా చేయకండి. మాకు కాల్ చేయండి!',
+          subline: 'పెళ్లి, హోటల్ లేదా ఇంటి మిగులు ఆహారాన్ని ఆకలితో ఉన్న పిల్లలకు అందించండి.',
+          callDesc: 'ఒక కాల్ లేదా మిస్డ్ కాల్ ఇవ్వండి — వాలంటీర్లు ఉచితంగా వచ్చి తీసుకుంటారు!',
+          waLabel: 'వాట్సాప్ వాయిస్ సందేశం: +91 90000 00000',
+          step1: '🍲 1. కాల్ / ఫోటో',
+          step2: '🏠 2. సమీప అనాథాశ్రమం',
+          step3: '🐄 3. గోశాల / జంతు ఆశ్రయం',
+          qrHint: 'స్కాన్ చేసి కాల్ చేయండి'
+        },
+        hi: {
+          code: 'hi',
+          langLabel: 'हिंदी (Hindi)',
+          brandTitle: '🌿 फ़ूडवाइज़ (FoodWise) — खाना बर्बाद न करें',
+          headline: 'बचा हुआ खाना है? बर्बाद न करें। हमें कॉल करें!',
+          subline: 'शादी, होटल, पार्टी या घर का अतिरिक्त खाना भूखे बच्चों और पशुओं तक पहुँचाएँ।',
+          callDesc: 'सिर्फ़ एक कॉल या मिस्ड कॉल करें — स्वयंसेवक मुफ़्त में आकर खाना ले जाएँगे!',
+          waLabel: 'व्हाट्सऐप वॉइस संदेश: +91 90000 00000',
+          step1: '🍲 1. कॉल / फोटो',
+          step2: '🏠 2. पास का अनाथालय',
+          step3: '🐄 3. गौशाला / पशु आश्रय',
+          qrHint: 'स्कैन करें और कॉल करें'
+        }
+      };
+
+      const QR_SVG = `
+        <svg viewBox="0 0 100 100" width="76" height="76" xmlns="http://www.w3.org/2000/svg" aria-label="FoodWise QR">
+          <rect width="100" height="100" fill="#ffffff"/>
+          <rect x="6" y="6" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5"/>
+          <rect x="13" y="13" width="14" height="14" fill="#0f172a"/>
+          <rect x="66" y="6" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5"/>
+          <rect x="73" y="13" width="14" height="14" fill="#0f172a"/>
+          <rect x="6" y="66" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="5"/>
+          <rect x="13" y="73" width="14" height="14" fill="#0f172a"/>
+          <rect x="42" y="10" width="8" height="8" fill="#16a34a"/>
+          <rect x="52" y="22" width="8" height="12" fill="#0f172a"/>
+          <rect x="40" y="40" width="20" height="20" fill="#16a34a"/>
+          <rect x="10" y="44" width="12" height="10" fill="#0f172a"/>
+          <rect x="70" y="44" width="18" height="10" fill="#0f172a"/>
+          <rect x="44" y="68" width="14" height="10" fill="#0f172a"/>
+          <rect x="66" y="66" width="12" height="12" fill="#16a34a"/>
+          <rect x="82" y="80" width="12" height="14" fill="#0f172a"/>
+          <rect x="50" y="84" width="12" height="10" fill="#0f172a"/>
+        </svg>
+      `;
+
+      let activeMode = localStorage.getItem('foodwise_lang') || 'en';
+      if (!POSTERS[activeMode]) activeMode = 'en';
+
+      function buildPosterMarkup(p) {
+        return `
+          <section class="poster-sheet" data-lang-poster="${p.code}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-weight:800; color:#15803d; font-size:1.1rem;">${p.brandTitle}</span>
+              <span class="badge badge-green">${p.langLabel}</span>
+            </div>
+            <h1 style="font-size:clamp(1.6rem, 4vw, 2.3rem); color:#0f172a; margin:12px 0 6px;">${p.headline}</h1>
+            <p style="font-size:1.02rem; color:#475569; margin:0;">${p.subline}</p>
+
+            <img src="images/hero.jpg" alt="FoodWise Community Meals" class="poster-hero-img">
+
+            <div class="poster-call-box">
+              <div style="font-size:1rem; font-weight:700; color:#166534;">${p.callDesc}</div>
+              <a href="tel:9000000000" class="poster-phone-big">📞 90000 00000</a>
+              <a href="https://wa.me/919000000000?text=Hello%20FoodWise%20Extra%20Food" target="_blank" rel="noopener" class="btn btn-blue btn-sm" style="margin-top:4px;">
+                💬 ${p.waLabel}
+              </a>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; font-size:0.92rem; font-weight:700;">
+              <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px 8px; border-radius:12px;">${p.step1}</div>
+              <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px 8px; border-radius:12px;">${p.step2}</div>
+              <div style="background:#fffbeb; border:1px solid #fde68a; padding:12px 8px; border-radius:12px;">${p.step3}</div>
+            </div>
+
+            <div class="poster-bottom-row">
+              <div>
+                <div style="font-weight:800; color:#0f172a; font-size:1rem;">FoodWise — AI-Based Food Waste Management System</div>
+                <div style="font-size:0.86rem; color:#475569; margin-top:4px;">
+                  100% Free NGO Pickup &bull; Humans First &bull; Animal Shelters &amp; Compost Zero-Waste
+                </div>
+                <div style="font-size:0.8rem; color:#64748b; margin-top:4px;">
+                  FoodWise | AI is for reference. Final decision by Human Verification.
+                </div>
+              </div>
+              <div class="poster-qr-box">
+                ${QR_SVG}
+                <span style="font-size:0.65rem; font-weight:700; color:#0f172a; margin-top:2px;">${p.qrHint}</span>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPosters() {
+        const stage = document.getElementById('posters-stage');
+        document.querySelectorAll('.poster-lang-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-poster-lang') === activeMode);
+        });
+        if (activeMode === 'all') {
+          stage.innerHTML = Object.keys(POSTERS).map(k => buildPosterMarkup(POSTERS[k])).join('');
+        } else {
+          stage.innerHTML = buildPosterMarkup(POSTERS[activeMode]);
+        }
+      }
+
+      document.querySelectorAll('.poster-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.getAttribute('data-poster-lang');
+          renderPosters();
+        });
+      });
+
+      document.getElementById('btn-download-poster').addEventListener('click', () => {
+        const p = POSTERS[activeMode === 'all' ? 'en' : activeMode];
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 1120;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 900, 1120);
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 22;
+        ctx.strokeRect(16, 16, 868, 1088);
+
+        ctx.fillStyle = '#15803d';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FoodWise - Zero Food Waste (' + p.langLabel + ')', 450, 96);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText(p.headline.slice(0, 46), 450, 178);
+
+        ctx.fillStyle = '#f0fdf4';
+        ctx.fillRect(70, 260, 760, 320);
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(70, 260, 760, 320);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.font = 'bold 76px sans-serif';
+        ctx.fillText('90000 00000', 450, 410);
+
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('Call / Missed Call / WhatsApp Voice - Free Pickup', 450, 490);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '24px sans-serif';
+        ctx.fillText(p.step1 + '   |   ' + p.step2 + '   |   ' + p.step3, 450, 680);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('FoodWise | AI-Based Food Waste Management System', 450, 1020);
+
+        const link = document.createElement('a');
+        link.download = 'FoodWise-Poster-' + p.code + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      renderPosters();
+    })();
+  </script>
+</body>
+</html>

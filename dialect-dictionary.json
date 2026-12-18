@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "dialects": {
+    "madurai_tamil": {
+      "language": "ta",
+      "label": "Madurai Tamil",
+      "need_food": ["saapadu", "pasikkudhu", "ennaachu", "sapda", "soru", "pasikuthu", "saapadu venum", "saapadu thaanga", "pasi"],
+      "donate_food": ["saapadu irukku", "kudunga", "thaanga", "sapadu kodukkanum", "micham irukku", "kalyana saapadu"],
+      "confirm_yes": ["aama", "aamam", "sari", "ok", "podu"]
+    },
+    "coimbatore_tamil": {
+      "language": "ta",
+      "label": "Coimbatore Tamil",
+      "need_food": ["saapidalam", "enunga", "sollunga", "saapadu venunga", "pasikkuthunga", "venunga"],
+      "donate_food": ["kodukkalam", "irukkunga", "sapadu irukkunga", "kudukka venum", "vaangikonga"],
+      "confirm_yes": ["aamaanga", "aama", "seringa", "sari", "oknga"]
+    },
+    "hosa_kannada": {
+      "language": "kn",
+      "label": "Hosa Kannada (Modern)",
+      "need_food": ["oota beku", "nanige oota beku", "hasivu", "anna beku", "oota kodi", "tindi beku", "beku"],
+      "donate_food": ["kodthini", "oota kodthini", "donate madbeku", "extra oota ide", "thogolli", "kodbeku"],
+      "confirm_yes": ["houdu", "sari", "hudu", "ok", "maadi"]
+    },
+    "hale_kannada": {
+      "language": "kn",
+      "label": "Hale Kannada (Traditional / Old)",
+      "need_food": ["ootavannu dayapalisu", "aahara needi", "kshudhe", "annadaana dayapalisu", "bhojana needi", "dayapalisu"],
+      "donate_food": ["annadaana maaduve", "aahara koduvudu", "prasada needi", "swikarisi", "daana maaduve"],
+      "confirm_yes": ["houdu", "aagali", "dhanyavaada", "utthama"]
+    },
+    "telugu_simple": {
+      "language": "te",
+      "label": "Telugu (Simple & Traditional)",
+      "need_food": ["naaku annam kavali", "annam kavali", "aakali", "bhojanam pettandi", "aaharam kavali", "kavali"],
+      "donate_food": ["annam undi", "daanam chestanu", "bhojanam ivvandi", "tesukondi", "donate"],
+      "confirm_yes": ["avunu", "sare", "okay", "cheyandi"]
+    },
+    "hindi_simple": {
+      "language": "hi",
+      "label": "Hindi (Simple & Traditional)",
+      "need_food": ["mujhe khana chahiye", "khana chahiye", "bhookh lagi hai", "bhojan dijiye", "khana do", "chahiye"],
+      "donate_food": ["khana dena hai", "bhojan daan", "khana bacha hai", "daan karna hai", "le jao"],
+      "confirm_yes": ["haan", "ji haan", "theek hai", "karo"]
+    }
+  }
+}

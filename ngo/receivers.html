@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Receivers &amp; Shelters — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="filter-bar">
+          <input type="text" id="ngo-rec-search" class="form-control search-input" placeholder="🔍 Search receiver organization, city, or food type...">
+          <select id="ngo-rec-status" class="form-select filter-select">
+            <option value="">All Request Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Matched">Matched</option>
+            <option value="Delivered">Delivered</option>
+            <option value="No Match">No Match</option>
+          </select>
+        </div>
+
+        <section>
+          <h2 class="card-title" style="margin-bottom:12px;">Registered Receiver Organizations</h2>
+          <div id="ngo-receivers-list"></div>
+        </section>
+
+        <section>
+          <h2 class="card-title" style="margin-bottom:12px;">Receiver Food Requirements</h2>
+          <div id="ngo-requests-table"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/ngo.js"></script>
+  <script>FoodWiseNGO.initNGOReceiversPage();</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Toll-Free Helpline — FoodWise</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="ivr-lang-slot"></div>
+  <nav class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="index.html" class="brand-logo"><span class="brand-icon">🌿</span><span>FoodWise Helpline</span></a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">&larr; Back</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-container" style="max-width:640px;">
+    <div class="card card-3d" style="text-align:center;">
+      <img src="images/3d/donor-box.jpg" alt="Helpline Support" style="width:100%; height:200px; object-fit:cover; border-radius:14px; margin-bottom:16px;">
+      <h1 style="font-size:1.5rem; margin-bottom:6px;">☎️ Toll-Free Food Helpline</h1>
+      <p style="color:var(--text-secondary); margin-bottom:16px;">For villagers &amp; non-readers who cannot use websites. Works without login.</p>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+        <a href="tel:9000000000" class="btn btn-primary">📞 Call 90000 00000</a>
+        <a href="https://wa.me/919000000000" target="_blank" rel="noopener" class="btn btn-blue">💬 WhatsApp</a>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; max-width:360px; margin:0 auto 16px;">
+        <button type="button" class="btn btn-secondary" data-ivr-key="1">1️⃣ Donate Food</button>
+        <button type="button" class="btn btn-secondary" data-ivr-key="2">2️⃣ Need Food</button>
+        <button type="button" class="btn btn-secondary" data-ivr-key="3">3️⃣ Talk to Helper</button>
+      </div>
+
+      <div id="ivr-response-box" class="alert alert-info" style="text-align:left;">
+        <span>☎️</span>
+        <div>Press 1, 2, or 3 on the helpline keypad above or call <strong>90000 00000</strong> directly.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    FoodWiseI18n.renderLanguageBar('ivr-lang-slot');
+    const msgs = {
+      1: 'You pressed 1: Donate Food. Please call 90000 00000 or send food photo on WhatsApp. Nearest NGO will receive an alert and send a volunteer.',
+      2: 'You pressed 2: Request Food. Call 90000 00000 with your orphanage or village name and number of people.',
+      3: 'You pressed 3: Connecting you to Local Helpline Volunteer (+91 98459 90011).'
+    };
+    document.querySelectorAll('[data-ivr-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-ivr-key');
+        document.getElementById('ivr-response-box').innerHTML = `<span>☎️</span><div><strong>Option ${k}:</strong> ${msgs[k]}</div>`;
+      });
+    });
+  </script>
+</body>
+</html>

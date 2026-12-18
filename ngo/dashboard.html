@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>NGO Dashboard — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="section-photo-banner ngo-banner-bg">
+          <div>
+            <h2 style="font-size:1.35rem; margin-bottom:4px;">NGO Coordinator &amp; Anti-Scam Verification</h2>
+            <p style="font-size:0.9rem; opacity:0.95;">Non-profit CSR-funded rescue. Separate queues for Trusted/Regular vs New Users.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="matching.html" class="btn btn-primary">🔗 Smart Matching</a>
+            <a href="pickup-tracking.html" class="btn btn-secondary">🚚 Pickup Tracking</a>
+          </div>
+        </div>
+
+        <section class="stats-grid" id="ngo-stats"></section>
+        <section id="ngo-demo-map-slot"></section>
+        <section id="ngo-notifications-slot"></section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Surplus Food Queues (Separated by Donor Trust)</h2>
+              <p style="font-size:0.82rem; color:var(--text-secondary);">Do not mix Trusted/Regular donors with unverified New Users.</p>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:600; background:var(--bg-light); padding:8px 12px; border-radius:8px; border:1px solid var(--border); cursor:pointer;">
+              <input type="checkbox" id="ngo-nearby-only-chk">
+              <span>Show Nearby Only</span>
+            </label>
+          </div>
+
+          <div class="tabs-bar" style="margin-bottom:16px;">
+            <button type="button" class="tab-btn active" data-ngo-trust-tab="trusted">🛡️ Trusted / Regular (<span id="tab-count-trusted">0</span>)</button>
+            <button type="button" class="tab-btn" data-ngo-trust-tab="new">⚠️ New Users - Verify Carefully (<span id="tab-count-new">0</span>)</button>
+          </div>
+
+          <div id="ngo-available-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/ngo.js"></script>
+  <script>FoodWiseNGO.initNGODashboard();</script>
+</body>
+</html>

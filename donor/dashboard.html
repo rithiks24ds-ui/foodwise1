@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Donor My Page — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div class="section-photo-banner donor-banner-bg">
+          <div>
+            <h2 style="font-size:1.35rem; margin-bottom:4px;">Surplus Food Donor Portal</h2>
+            <p style="font-size:0.9rem; opacity:0.95;">Food stays with you until an NGO calls, verifies safety, and assigns a volunteer.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="camera-check.html" class="btn btn-secondary">📷 Camera Check</a>
+            <a href="add-donation.html" class="btn btn-primary">+ Add Surplus Food</a>
+          </div>
+        </div>
+
+        <div id="donor-trust-banner"></div>
+        <section class="stats-grid" id="donor-stats"></section>
+
+        <section>
+          <div class="card-header">
+            <h2 class="card-title">My Active &amp; Recent Donations</h2>
+            <a href="my-donations.html" class="btn btn-secondary btn-sm">Filter &amp; Manage All &rarr;</a>
+          </div>
+          <div id="donor-recent-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/pincode.js"></script>
+  <script src="../js/donor.js"></script>
+  <script>FoodWiseDonor.initDonorDashboard();</script>
+</body>
+</html>

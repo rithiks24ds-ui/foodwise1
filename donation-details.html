@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Donation Details — FoodWise</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <a href="#" id="back-to-dash-link" class="btn btn-secondary btn-sm">&larr; Back to My Page</a>
+          <div id="details-header-actions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div id="details-root"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pincode.js"></script>
+  <script src="js/ngo.js"></script>
+  <script src="js/receiver.js"></script>
+  <script>
+    (function () {
+      const user = FoodWiseApp.requireAuth();
+      if (!user) return;
+      FoodWiseApp.renderDashboardChrome(user, '', 'Donation Details');
+
+      const backLink = document.getElementById('back-to-dash-link');
+      backLink.href = FoodWiseApp.getRoleDashboardUrl(user.role);
+
+      const params = new URLSearchParams(window.location.search);
+      const donId = params.get('id');
+
+      function renderDetails() {
+        const db = FoodWiseStorage.getDB();
+        const don = db.donations.find(d => d.id === donId);
+        const root = document.getElementById('details-root');
+        const actionsSlot = document.getElementById('details-header-actions');
+
+        if (!don) {
+          root.innerHTML = `<div class="empty-state"><h3>Donation Not Found</h3><a href="${FoodWiseApp.getRoleDashboardUrl(user.role)}" class="btn btn-primary">Return to My Page</a></div>`;
+          return;
+        }
+
+        actionsSlot.innerHTML = `
+          <a href="tracking.html?id=${encodeURIComponent(don.id)}" class="btn btn-primary btn-sm">🛵 Open Live Rapido Tracking</a>
+          <a href="tel:${FoodWiseApp.escapeHTML(don.contact)}" class="btn btn-outline-green btn-sm">📞 Call Donor</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="details-share-btn">📤 Share</button>
+        `;
+
+        if (user.role === 'receiver' && don.matchedReceiverId === user.id && (don.status === 'Out for Delivery' || don.status === 'Delivered to Animal Shelter')) {
+          actionsSlot.innerHTML += `<button type="button" class="btn btn-primary btn-sm" id="details-confirm-receipt-btn">✅ Confirm Receipt</button>`;
+        } else if (user.role === 'ngo') {
+          actionsSlot.innerHTML += `<a href="ngo/pickup-tracking.html" class="btn btn-primary btn-sm">🚚 Pickup Tracking</a>`;
+        } else if (user.role === 'donor' && don.donorId === user.id && don.status === 'Available - Waiting for Receiver') {
+          actionsSlot.innerHTML += `<a href="donor/add-donation.html?edit=${encodeURIComponent(don.id)}" class="btn btn-outline-green btn-sm">✏️ Edit</a>`;
+        }
+
+        document.getElementById('details-share-btn').addEventListener('click', () => {
+          FoodWiseApp.shareContent(`FoodWise: ${don.foodName}`, `${don.quantityKg} kg in ${don.city} (${don.pincode || ''}) — Status: ${don.status}`);
+        });
+
+        const confirmBtn = document.getElementById('details-confirm-receipt-btn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            FoodWiseReceiver.confirmDeliveryReceipt(don.id, user, renderDetails);
+          });
+        }
+
+        const matchedReceiver = don.matchedReceiverId ? db.users.find(u => u.id === don.matchedReceiverId) : null;
+        const history = Array.isArray(don.statusHistory) ? [...don.statusHistory].reverse() : [];
+        const cam = don.cameraCheck;
+
+        root.innerHTML = `
+          <div class="details-grid">
+            <div class="card">
+              <img src="${FoodWiseApp.escapeHTML(FoodWiseApp.resolveAssetPath(don.imageData))}" alt="${FoodWiseApp.escapeHTML(don.foodName)}" class="details-image">
+              <div style="margin-top:14px;">
+                <div class="ai-sim-box" style="margin-bottom:10px;">
+                  <strong>🤖 AI REFERENCE:</strong> ${FoodWiseApp.escapeHTML(don.aiPreview || 'AI Checked with 2,27,790 Reference Photos')}
+                </div>
+                ${cam ? `
+                  <div style="background:var(--bg-light); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:0.82rem; margin-bottom:10px;">
+                    <strong>📷 Donor Camera Sensory Inputs:</strong><br>
+                    Smell: <strong>${FoodWiseApp.escapeHTML(cam.smell)}</strong> • Look: <strong>${FoodWiseApp.escapeHTML(cam.look)}</strong> • Taste: <strong>${FoodWiseApp.escapeHTML(cam.taste)}</strong>
+                  </div>
+                ` : ''}
+                <div class="small-grey-disclaimer">
+                  AI is for reference. Final decision by Human Verification.
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 style="font-size:1.3rem;">${FoodWiseApp.escapeHTML(don.foodName)}</h2>
+                  <div style="font-size:0.85rem; color:var(--text-secondary);">Listed by ${FoodWiseApp.escapeHTML(don.venueName)} (${FoodWiseApp.escapeHTML(don.donorName)})</div>
+                </div>
+                ${FoodWiseApp.renderStatusBadge(don.status)}
+              </div>
+
+              <div style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="countdown-pill" data-countdown="${FoodWiseApp.escapeHTML(don.pickupDeadline)}" data-status="${FoodWiseApp.escapeHTML(don.status)}">⏱ Calculating...</span>
+                <span class="badge ${don.donationTarget === 'animal' ? 'badge-animal' : don.donationTarget === 'compost' ? 'badge-grey' : 'badge-green'}">${don.donationTarget === 'animal' ? '🐄 Animal Shelter Flow' : don.donationTarget === 'compost' ? '🌱 Composted' : '🏠 Human Rescue Flow'}</span>
+                ${don.donorPetrolSupport ? `<span class="badge badge-green">⛽ Rs.50 Petrol Support</span>` : ''}
+              </div>
+
+              <div class="spec-list" style="margin-bottom:16px;">
+                <div class="spec-item"><div class="spec-item-label">Category</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.category)}</div></div>
+                <div class="spec-item"><div class="spec-item-label">Quantity &amp; Servings</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.quantityKg)} kg (${FoodWiseApp.escapeHTML(don.servings)} srv)</div></div>
+                <div class="spec-item"><div class="spec-item-label">Preparation Time</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(FoodWiseApp.formatDateTime(don.prepTime))}</div></div>
+                <div class="spec-item"><div class="spec-item-label">Pickup Deadline</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(FoodWiseApp.formatDateTime(don.pickupDeadline))}</div></div>
+                <div class="spec-item"><div class="spec-item-label">Storage Info</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.storageInfo)}</div></div>
+                <div class="spec-item"><div class="spec-item-label">🍲 Donor / Organization</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.venueName || don.donorName)}</div></div>
+                <div class="spec-item"><div class="spec-item-label">📍 Pickup Location</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.pickupAddress)}${don.pickupLandmark ? ' (Landmark: ' + FoodWiseApp.escapeHTML(don.pickupLandmark) + ')' : ''}, ${FoodWiseApp.escapeHTML(don.city)} (${FoodWiseApp.escapeHTML(don.pincode || '—')})</div></div>
+                <div class="spec-item"><div class="spec-item-label">📡 Live Location Privacy</div><div class="spec-item-value">${don.liveLocationShared ? '<span class="badge badge-green">Shared after NGO Call</span>' : don.liveLocationStopped ? '<span class="badge badge-grey">Location sharing stopped</span>' : '<span class="badge badge-yellow">Private until NGO Calls & Accepts</span>'}</div></div>
+                <div class="spec-item"><div class="spec-item-label">Donor Contact</div><div class="spec-item-value"><a href="tel:${FoodWiseApp.escapeHTML(don.contact)}">${FoodWiseApp.escapeHTML(don.contact)}</a></div></div>
+                <div class="spec-item"><div class="spec-item-label">Volunteer</div><div class="spec-item-value">${FoodWiseApp.escapeHTML(don.volunteerName || 'Not assigned')} ${don.volunteerType ? '(' + FoodWiseApp.escapeHTML(don.volunteerType) + ')' : ''}</div></div>
+              </div>
+
+              ${don.notes ? `<div style="background:var(--bg-light); padding:10px 12px; border-radius:8px; border:1px solid var(--border); font-size:0.86rem; margin-bottom:14px;"><strong>Notes:</strong> ${FoodWiseApp.escapeHTML(don.notes)}</div>` : ''}
+
+              ${matchedReceiver || don.matchedReceiverName ? `
+                <div class="alert alert-success">
+                  <span>🏠</span>
+                  <div>
+                    <strong>Matched Receiver / Shelter:</strong> ${FoodWiseApp.escapeHTML(don.matchedReceiverName || matchedReceiver.organizationName)}
+                    ${matchedReceiver ? ` • <a href="tel:${FoodWiseApp.escapeHTML(matchedReceiver.phone)}">📞 Call ${FoodWiseApp.escapeHTML(matchedReceiver.phone)}</a>` : ''}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:8px;">5-Step Pickup &amp; Delivery Progress</h3>
+            ${FoodWiseNGO.renderTimelineHTML(don.status, don.donationTarget)}
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">Chronological Status Audit Log</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${history.map(h => `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; padding:10px 12px; background:var(--bg-light); border-radius:8px; border:1px solid var(--border);">
+                  <div>
+                    ${FoodWiseApp.renderStatusBadge(h.status)}
+                    <div style="font-size:0.84rem; margin-top:4px;">${FoodWiseApp.escapeHTML(h.note || '')}</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted);">Actor: ${FoodWiseApp.escapeHTML(h.actor || 'System')}</div>
+                  </div>
+                  <div style="font-size:0.78rem; color:var(--text-muted);">${FoodWiseApp.escapeHTML(FoodWiseApp.formatDateTime(h.timestamp))}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      renderDetails();
+      FoodWiseApp.startCountdownUpdater(renderDetails);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Receiver My Page — FoodWise</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-192.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+  <div id="demo-banner-slot"></div>
+  <div class="dashboard-shell">
+    <div id="sidebar-slot"></div>
+    <div class="dashboard-main">
+      <div id="topbar-slot"></div>
+      <main class="dashboard-content">
+        <section class="card" id="receiver-profile-card"></section>
+        <section id="receiver-incoming-slot"></section>
+
+        <section>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Available Surplus Donations</h2>
+              <p style="font-size:0.82rem; color:var(--text-secondary);">Showing only currently Available donations. Click Request to notify NGOs.</p>
+            </div>
+            <a href="my-requests.html" class="btn btn-secondary btn-sm">View My Requests &rarr;</a>
+          </div>
+
+          <div class="filter-bar" style="margin-bottom:16px;">
+            <input type="text" id="rec-search" class="form-control search-input" placeholder="🔍 Search food, venue, or city...">
+            <select id="rec-cat-filter" class="form-select filter-select">
+              <option value="">All Categories</option>
+              <option value="Veg">Veg</option>
+              <option value="Non-Veg">Non-Veg</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Fruits">Fruits</option>
+              <option value="Cooked Meal">Cooked Meal</option>
+              <option value="Packaged">Packaged</option>
+            </select>
+            <select id="rec-city-filter" class="form-select filter-select">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+
+          <div id="available-donations-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/receiver.js"></script>
+  <script>FoodWiseReceiver.initReceiverDashboard();</script>
+</body>
+</html>

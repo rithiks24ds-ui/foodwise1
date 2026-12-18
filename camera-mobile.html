@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Mobile Food Camera Scanner — FoodWise</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:#0f172a; color:#ffffff; min-height:100vh; padding:14px;">
+  <main style="max-width:480px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="font-weight:800; font-size:1.15rem;">🌿 FoodWise Mobile Scanner</div>
+      <span id="mob-session-badge" class="badge badge-green">Session: —</span>
+    </div>
+
+    <div class="camera-stage" style="min-height:280px;">
+      <div id="mob-placeholder" style="text-align:center; padding:24px;">
+        <div style="font-size:2.8rem;">📱📷</div>
+        <div style="font-weight:700; margin-top:6px;">Back Camera Ready</div>
+        <div style="font-size:0.82rem; opacity:0.85;">Tap "Open Back Camera" to scan food</div>
+      </div>
+      <video id="mob-video" autoplay playsinline muted style="display:none; width:100%; max-height:320px; object-fit:cover;"></video>
+      <img id="mob-img" style="display:none; width:100%; max-height:320px; object-fit:cover;" alt="Captured food">
+      <div id="mob-scan-overlay" class="scan-frame-overlay" style="display:none;"></div>
+      <div id="mob-scan-line" class="scan-line" style="display:none;"></div>
+    </div>
+
+    <div id="mob-cam-err" class="alert alert-warning" style="display:none;"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button type="button" id="mob-open-btn" class="btn btn-primary">📷 Open Back Camera</button>
+      <button type="button" id="mob-capture-btn" class="btn btn-blue" disabled>📸 Capture</button>
+      <button type="button" id="mob-retake-btn" class="btn btn-secondary" style="display:none;">↩️ Retake</button>
+      <button type="button" id="mob-analyse-btn" class="btn btn-warning">🔍 Analyse</button>
+      <label class="btn btn-outline-green" style="cursor:pointer; grid-column:span 2;">
+        🖼️ Upload Food Photo
+        <input type="file" id="mob-file-input" accept="image/*" capture="environment" style="display:none;">
+      </label>
+    </div>
+
+    <div class="card" style="color:#0f172a;">
+      <h3 style="font-size:1rem; margin-bottom:10px;">Freshness Check &amp; Ranking</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="mob-storage">Storage</label>
+          <select id="mob-storage" class="form-select">
+            <option value="Kept Hot" selected>Kept Hot</option>
+            <option value="Refrigerated">Refrigerated</option>
+            <option value="Room Temp">Room Temp</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mob-smell">Smell</label>
+          <select id="mob-smell" class="form-select">
+            <option value="Normal" selected>Normal</option>
+            <option value="Slightly Off">Slightly Off</option>
+            <option value="Bad Smell">Bad Smell</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mob-look">Look</label>
+          <select id="mob-look" class="form-select">
+            <option value="Fresh" selected>Fresh</option>
+            <option value="Slightly Changed">Slightly Changed</option>
+            <option value="Spoiled">Spoiled</option>
+            <option value="Fungus">Fungus Visible</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mob-taste">Taste</label>
+          <select id="mob-taste" class="form-select">
+            <option value="Normal" selected>Normal</option>
+            <option value="Sour">Sour</option>
+            <option value="Not Tasted">Not Tasted</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="mob-result-preview" style="margin:14px 0;"></div>
+
+      <button type="button" id="mob-submit-btn" class="btn btn-primary btn-lg btn-block">
+        ✅ Submit Scan to Laptop
+      </button>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('session') || 'DEMO01';
+      document.getElementById('mob-session-badge').textContent = 'Session: ' + sessionId;
+
+      const videoEl = document.getElementById('mob-video');
+      const imgEl = document.getElementById('mob-img');
+      const phEl = document.getElementById('mob-placeholder');
+      const overlayEl = document.getElementById('mob-scan-overlay');
+      const lineEl = document.getElementById('mob-scan-line');
+      const errEl = document.getElementById('mob-cam-err');
+      const openBtn = document.getElementById('mob-open-btn');
+      const capBtn = document.getElementById('mob-capture-btn');
+      const retBtn = document.getElementById('mob-retake-btn');
+      const analyseBtn = document.getElementById('mob-analyse-btn');
+      const fileEl = document.getElementById('mob-file-input');
+
+      const storageEl = document.getElementById('mob-storage');
+      const smellEl = document.getElementById('mob-smell');
+      const lookEl = document.getElementById('mob-look');
+      const tasteEl = document.getElementById('mob-taste');
+      const resBox = document.getElementById('mob-result-preview');
+
+      let stream = null;
+      let capturedData = '';
+      let analysedEval = null;
+
+      function stopCam() {
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      }
+
+      async function openBackCamera() {
+        errEl.style.display = 'none';
+        if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          errEl.style.display = 'flex';
+          errEl.innerHTML = '<span>🔒</span><div>Live camera requires <strong>HTTPS (GitHub Pages)</strong> or localhost. Allow camera in Chrome address bar lock icon, or upload a photo below.</div>';
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          errEl.style.display = 'flex';
+          errEl.textContent = 'Camera blocked or unsupported. Tap the lock icon in Chrome address bar -> Camera -> Allow, or upload a photo below.';
+          return;
+        }
+        stopCam();
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          videoEl.srcObject = stream;
+          videoEl.style.display = 'block';
+          imgEl.style.display = 'none';
+          phEl.style.display = 'none';
+          overlayEl.style.display = 'block';
+          lineEl.style.display = 'block';
+          capBtn.disabled = false;
+          retBtn.style.display = 'none';
+        } catch (e) {
+          errEl.style.display = 'flex';
+          errEl.textContent = 'Camera permission blocked. Tap Chrome address bar lock icon -> Permissions -> Allow Camera, or upload food photo below.';
+        }
+      }
+
+      function computeRanking() {
+        const sm = smellEl.value;
+        const lk = lookEl.value;
+        const ts = tasteEl.value;
+        const st = storageEl.value;
+
+        let score = 92;
+        if (st === 'Room Temp') score -= 8;
+        if (sm === 'Slightly Off') score -= 24;
+        if (lk === 'Slightly Changed') score -= 20;
+        if (lk === 'Spoiled' || sm === 'Bad Smell' || ts === 'Sour') score = 26;
+        if (lk === 'Fungus') score = 14;
+
+        let ranking = 'Excellent';
+        let status = 'GREEN';
+        let label = 'LIKELY FRESH';
+        let shortLabel = 'Fresh';
+        let suitableForOrphans = 'Yes';
+        let decision = 'Freshness Score ' + score + '/100 — Excellent — Suitable for Orphans (Pending Human Verification)';
+
+        if (score >= 85) {
+          ranking = 'Excellent'; status = 'GREEN'; suitableForOrphans = 'Yes';
+        } else if (score >= 70) {
+          ranking = 'Good'; status = 'GREEN'; suitableForOrphans = 'Yes';
+        } else if (score >= 45) {
+          ranking = 'Risky'; status = 'YELLOW'; label = 'USE WITH CAUTION'; shortLabel = 'Caution'; suitableForOrphans = 'No';
+          decision = 'Freshness Score ' + score + '/100 — Risky — Not Recommended for Orphans.';
+        } else {
+          ranking = 'Spoiled'; status = 'RED'; label = 'NOT SUITABLE FOR HUMANS'; shortLabel = 'Spoiled'; suitableForOrphans = 'No';
+          decision = 'Freshness Score ' + score + '/100 — Spoiled — DO NOT DONATE TO HUMANS.';
+        }
+
+        const cls = status === 'GREEN' ? 'alert-success' : status === 'YELLOW' ? 'alert-warning' : 'alert-danger';
+        resBox.innerHTML = `
+          <div class="alert ${cls}" style="flex-direction:column; gap:4px;">
+            <div><strong>Freshness Score: ${score}/100 &bull; Rank: ${ranking}</strong></div>
+            <div>Suitable for Orphans: <strong>${suitableForOrphans}</strong></div>
+          </div>
+        `;
+        analysedEval = {
+          freshnessScore: score,
+          ranking,
+          suitableForOrphans,
+          status,
+          label,
+          shortLabel,
+          decision,
+          smell: sm,
+          look: lk,
+          taste: ts,
+          storage: st
+        };
+        return analysedEval;
+      }
+
+      openBtn.addEventListener('click', openBackCamera);
+
+      capBtn.addEventListener('click', () => {
+        if (!videoEl.srcObject) return;
+        const canvas = document.createElement('canvas');
+        const w = videoEl.videoWidth || 640;
+        const h = videoEl.videoHeight || 480;
+        const scale = w > 540 ? 540 / w : 1;
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        canvas.getContext('2d').drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        capturedData = canvas.toDataURL('image/jpeg', 0.72);
+        stopCam();
+        videoEl.style.display = 'none';
+        imgEl.src = capturedData;
+        imgEl.style.display = 'block';
+        overlayEl.style.display = 'none';
+        lineEl.style.display = 'none';
+        capBtn.disabled = true;
+        retBtn.style.display = 'inline-flex';
+        computeRanking();
+      });
+
+      retBtn.addEventListener('click', () => {
+        capturedData = '';
+        analysedEval = null;
+        openBackCamera();
+      });
+
+      analyseBtn.addEventListener('click', () => {
+        computeRanking();
+        FoodWiseApp.showToast('Analysis Complete: ' + analysedEval.freshnessScore + '/100 (' + analysedEval.ranking + ')');
+      });
+
+      fileEl.addEventListener('change', function () {
+        const f = this.files && this.files[0];
+        if (!f) return;
+        FoodWiseApp.readImageAsCompressedBase64(f, dataUrl => {
+          capturedData = dataUrl;
+          stopCam();
+          videoEl.style.display = 'none';
+          phEl.style.display = 'none';
+          imgEl.src = dataUrl;
+          imgEl.style.display = 'block';
+          retBtn.style.display = 'inline-flex';
+          computeRanking();
+        });
+      });
+
+      [storageEl, smellEl, lookEl, tasteEl].forEach(el => el.addEventListener('change', computeRanking));
+      computeRanking();
+
+      document.getElementById('mob-submit-btn').addEventListener('click', async () => {
+        const evalData = analysedEval || computeRanking();
+        const finalImg = capturedData || 'images/fresh-1.jpg';
+        const payload = {
+          sessionId,
+          ...evalData,
+          foodPhotoResult: finalImg,
+          imageData: finalImg,
+          time: new Date().toISOString()
+        };
+        await FoodWiseFirebase.writeMobileScan(sessionId, payload);
+        resBox.innerHTML = `<div class="alert alert-success">✅ <strong>Scan Sent to Laptop!</strong><br>Freshness Ranking: ${evalData.freshnessScore}/100 - ${evalData.ranking} - Suitable for Orphans: ${evalData.suitableForOrphans}</div>`;
+        FoodWiseApp.showToast('Mobile scan synced to laptop!');
+      });
+
+      window.addEventListener('beforeunload', stopCam);
+    })();
+  </script>
+</body>
+</html>
