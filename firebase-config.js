@@ -47,55 +47,80 @@
   async function writeMobileScan(sessionId, payload) {
     var cleanId = String(sessionId || '').trim();
     if (!cleanId) {
-      return { ok: false, reason: 'Missing sessionId in URL.' };
+      return { ok: false, errorCode: 'MISSING_SESSION', errorMessage: 'Missing sessionId in URL.', reason: 'MISSING_SESSION: Missing sessionId in URL.' };
     }
 
     var path = 'scanSessions/' + cleanId;
     var db = ensureFirebaseDB();
     if (!db) {
+      var sdkMsg = 'Firebase Realtime Database SDK could not initialize. Check internet connection.';
+      console.error('[FoodWise Phone] error:', 'SDK_NOT_LOADED', sdkMsg);
       return {
         ok: false,
-        reason: 'Firebase Realtime Database SDK could not initialize. Check internet connection.'
+        errorCode: 'SDK_NOT_LOADED',
+        errorMessage: sdkMsg,
+        reason: 'SDK_NOT_LOADED: ' + sdkMsg
       };
     }
 
     var numericScore = Number(
-      payload && payload.score != null ? payload.score : (payload && payload.freshnessScore != null ? payload.freshnessScore : 92)
+      payload && payload.score != null ? payload.score : 92
     );
     var isSuitable = (payload && typeof payload.suitable === 'boolean')
       ? payload.suitable
       : numericScore >= 70;
+    var rankText = String(
+      (payload && payload.rank) ||
+      (numericScore >= 85 ? 'Excellent' : numericScore >= 70 ? 'Good' : numericScore >= 45 ? 'Risky' : 'Spoiled')
+    );
 
+    // Send ONLY small compact fields — NEVER send base64 images or large data
     var fbRecord = {
       score: numericScore,
-      status: 'completed',
+      rank: rankText,
       suitable: isSuitable,
-      foodName: String((payload && payload.foodName) || ''),
-      timestamp: Date.now(),
-      ranking: (payload && payload.ranking) || (numericScore >= 85 ? 'Excellent' : numericScore >= 70 ? 'Good' : numericScore >= 45 ? 'Risky' : 'Spoiled'),
-      freshnessStatus: (payload && payload.freshnessStatus) || (isSuitable ? 'GREEN' : 'RED'),
-      label: (payload && payload.label) || (isSuitable ? 'LIKELY FRESH' : 'NOT SUITABLE FOR HUMANS'),
-      shortLabel: (payload && payload.shortLabel) || (isSuitable ? 'Fresh' : 'Spoiled'),
-      decision: (payload && payload.decision) || '',
-      foodPhotoResult: (payload && payload.foodPhotoResult) || '',
-      storage: (payload && payload.storage) || 'Kept Hot',
-      smell: (payload && payload.smell) || 'Normal',
-      look: (payload && payload.look) || 'Fresh',
-      taste: (payload && payload.taste) || 'Normal'
+      status: 'completed',
+      timestamp: Date.now()
     };
 
+    var payloadSize = JSON.stringify(fbRecord).length;
+    var writeStartMs = Date.now();
     console.log('[FoodWise Phone] sessionId:', cleanId);
     console.log('[FoodWise Phone] Firebase path:', path);
-    console.log('[FoodWise Phone] Writing payload via set():', fbRecord);
+    console.log('[FoodWise Phone] payload size:', payloadSize, 'bytes', fbRecord);
+    console.log('[FoodWise Phone] write start time:', new Date(writeStartMs).toISOString());
 
+    var timeoutId = null;
     try {
-      await db.ref(path).set(fbRecord);
-      console.log('[FoodWise Phone] Firebase write success at', path);
+      var timeoutPromise = new Promise(function (_, reject) {
+        timeoutId = setTimeout(function () {
+          var timeoutErr = new Error('Firebase update timed out after 5 seconds. Check database rules or internet connection.');
+          timeoutErr.code = 'TIMEOUT';
+          reject(timeoutErr);
+        }, 5000);
+      });
+
+      await Promise.race([
+        db.ref(path).update(fbRecord),
+        timeoutPromise
+      ]);
+
+      clearTimeout(timeoutId);
+      var writeSuccessMs = Date.now();
+      console.log(
+        '[FoodWise Phone] write success time:',
+        new Date(writeSuccessMs).toISOString(),
+        '(elapsed:',
+        (writeSuccessMs - writeStartMs) + 'ms)'
+      );
       return { ok: true, path: path, data: fbRecord };
     } catch (err) {
-      var exactErr = ((err && err.code) ? err.code + ': ' : '') + ((err && err.message) || String(err));
-      console.error('[FoodWise Phone] Firebase write failed:', exactErr, err);
-      return { ok: false, reason: exactErr, error: err };
+      if (timeoutId) clearTimeout(timeoutId);
+      var errCode = (err && err.code) ? String(err.code) : 'FIREBASE_ERROR';
+      var errMsg = (err && err.message) ? String(err.message) : String(err);
+      var exactErr = errCode + ': ' + errMsg;
+      console.error('[FoodWise Phone] write error at', new Date().toISOString(), '| error:', exactErr, err);
+      return { ok: false, errorCode: errCode, errorMessage: errMsg, reason: exactErr, error: err };
     }
   }
 
@@ -124,7 +149,7 @@
 
     function handleValue(snap) {
       var val = snap.val();
-      console.log('[FoodWise Laptop] listener received data:', val);
+      console.log('[FoodWise Laptop] onValue listener received data:', val, '| time:', new Date().toISOString());
       if (!settled && val && val.status === 'completed') {
         settled = true;
         cleanup();
@@ -133,8 +158,9 @@
     }
 
     function handleError(err) {
-      var exactErr = ((err && err.code) ? err.code + ': ' : '') + ((err && err.message) || String(err));
-      console.error('[FoodWise Laptop] onValue listener error:', exactErr, err);
+      var errCode = (err && err.code) ? String(err.code) : 'FIREBASE_LISTEN_ERROR';
+      var errMsg = (err && err.message) ? String(err.message) : String(err);
+      console.error('[FoodWise Laptop] onValue error:', errCode + ': ' + errMsg, err);
       if (typeof onListenError === 'function') onListenError(err);
     }
 

@@ -281,41 +281,32 @@
 
       submitBtn.addEventListener('click', async () => {
         const evalData = analysedEval || computeRanking();
-        const finalImg = capturedData || 'images/fresh-1.jpg';
+        // Send ONLY small compact data (no base64 photo / large fields)
         const payload = {
-          score: evalData.score,
+          score: Number(evalData.score),
+          rank: String(evalData.ranking),
+          suitable: Boolean(evalData.suitable),
           status: 'completed',
-          suitable: evalData.suitable,
-          foodName: (params.get('food') || '').trim(),
-          timestamp: Date.now(),
-          ranking: evalData.ranking,
-          freshnessStatus: evalData.freshnessStatus,
-          label: evalData.label,
-          shortLabel: evalData.shortLabel,
-          decision: evalData.decision,
-          foodPhotoResult: finalImg,
-          storage: evalData.storage,
-          smell: evalData.smell,
-          look: evalData.look,
-          taste: evalData.taste
+          timestamp: Date.now()
         };
 
         submitBtn.disabled = true;
-        const originalText = submitBtn.textContent;
+        const originalText = '✅ Submit Scan to Laptop';
         submitBtn.textContent = '⏳ Syncing to Firebase...';
 
-        // Wait for Firebase set() success BEFORE showing Scan Completed
         const res = await FoodWiseFirebase.writeMobileScan(sessionId, payload);
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
 
         if (!res.ok) {
-          const exactErr = res.reason || 'Unknown Firebase write error';
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+          const exactErr = (res.errorCode ? res.errorCode + ': ' : '') + (res.errorMessage || res.reason || 'Firebase write failed');
           resBox.innerHTML = `<div class="alert alert-danger">🚫 <strong>Firebase Sync Failed:</strong> ${FoodWiseApp.escapeHTML(exactErr)}</div>`;
-          FoodWiseApp.showPopup('Firebase Error: ' + exactErr, 'Sync Failed', 'error');
+          FoodWiseApp.showPopup(exactErr, 'Firebase Sync Failed', 'error');
           return;
         }
 
+        submitBtn.disabled = false;
+        submitBtn.textContent = '✅ Synced to Laptop';
         const suitableWord = evalData.suitable ? 'Yes' : 'No';
         const completedMsg = `Scan Completed - Freshness ${evalData.score}/100 - Suitable for Orphan Donation: ${suitableWord}`;
         resBox.innerHTML = `<div class="alert alert-success">✅ <strong>${FoodWiseApp.escapeHTML(completedMsg)}</strong></div>`;

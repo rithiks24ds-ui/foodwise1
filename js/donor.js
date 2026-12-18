@@ -1593,7 +1593,7 @@
         foodNameEl.value = String(data.foodName).trim();
       }
 
-      const photoVal = data.foodPhotoResult || data.imageData || 'images/fresh-1.jpg';
+      const photoVal = data.foodPhotoResult || data.imageData || getDefaultCategoryImage(categoryEl.value);
       currentImageData = photoVal.startsWith('data:') ? photoVal : photoVal.replace(/^\.\.\//, '');
       camPlaceholderEl.style.display = 'none';
       camImgEl.src = resolveAssetPath(currentImageData);
@@ -1604,7 +1604,7 @@
       if (data.taste) tasteEl.value = data.taste;
 
       const score = Number(data.score != null ? data.score : (data.freshnessScore || 92));
-      const ranking = data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 45 ? 'Risky' : 'Spoiled');
+      const ranking = data.rank || data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 45 ? 'Risky' : 'Spoiled');
       const isSuitable = typeof data.suitable === 'boolean' ? data.suitable : (score >= 70);
       const suitableYesNo = isSuitable ? 'Yes' : 'No';
       const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (score >= 45 ? 'YELLOW' : 'RED'));

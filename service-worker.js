@@ -2,7 +2,7 @@
    FoodWise — Service Worker for Offline PWA Support
    ========================================================================== */
 
-const CACHE_NAME = 'foodwise-pwa-v12';
+const CACHE_NAME = 'foodwise-pwa-v13';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -103,18 +103,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Network-first so phone & laptop always load latest deployed JS/HTML; cache offline fallback
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(cached => {
-      const fetchPromise = fetch(req)
-        .then(networkRes => {
-          if (networkRes && networkRes.status === 200) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-          }
-          return networkRes;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(req)
+      .then(networkRes => {
+        if (networkRes && networkRes.status === 200) {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        }
+        return networkRes;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
