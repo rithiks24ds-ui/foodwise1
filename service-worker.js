@@ -2,7 +2,7 @@
    FoodWise — Service Worker for Offline PWA Support
    ========================================================================== */
 
-const CACHE_NAME = 'foodwise-pwa-v11';
+const CACHE_NAME = 'foodwise-pwa-v12';
 
 const APP_SHELL_ASSETS = [
   './',

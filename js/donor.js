@@ -1048,7 +1048,6 @@
     });
 
     function validateTimeRules() {
-      const now = new Date();
       const prepVal = kitchenPrepEl.value || prepTimeEl.value;
       if (!prepVal) {
         return flagInvalidField(kitchenPrepEl, 'Please enter Food Prepared Time.', false);
@@ -1066,6 +1065,14 @@
         );
       }
 
+      if (!availTimeEl.value) {
+        return flagInvalidField(availTimeEl, 'Please enter Available Time.', false);
+      }
+      const availDate = new Date(availTimeEl.value);
+      if (Number.isNaN(availDate.getTime())) {
+        return flagInvalidField(availTimeEl, 'Please enter a valid Available Time.', false);
+      }
+
       if (!deadlineEl.value) {
         return flagInvalidField(deadlineEl, 'Please enter Expiry / Pickup Deadline.', false);
       }
@@ -1073,15 +1080,18 @@
       if (Number.isNaN(deadlineDate.getTime())) {
         return flagInvalidField(deadlineEl, 'Please enter a valid Expiry / Pickup Deadline.', false);
       }
-      const sameDay =
-        deadlineDate.getFullYear() === now.getFullYear() &&
-        deadlineDate.getMonth() === now.getMonth() &&
-        deadlineDate.getDate() === now.getDate();
-      const dlMins = deadlineDate.getHours() * 60 + deadlineDate.getMinutes();
-      if (!sameDay || dlMins > 21 * 60) {
+      if (deadlineDate.getTime() <= Date.now()) {
         return flagInvalidField(
           deadlineEl,
-          'Expiry / Pickup Deadline must be today before 9:00 PM only. Next-day or late-night food cannot be donated.',
+          'Pickup deadline must be a future time within 4 hours.',
+          false
+        );
+      }
+      const maxDeadlineMs = availDate.getTime() + 4 * 60 * 60 * 1000;
+      if (deadlineDate.getTime() > maxDeadlineMs) {
+        return flagInvalidField(
+          deadlineEl,
+          'Pickup deadline cannot be more than 4 hours. Food safety issue.',
           false
         );
       }
@@ -1104,11 +1114,6 @@
       if (citySelectEl.value === 'Other' && !validateWordsOnly(cityOtherEl, 'City / Village', 'Halebidu')) return false;
       const cleanPhone = validatePhoneField(contactEl);
       if (!cleanPhone) return false;
-
-      const deadlineDate = new Date(deadlineEl.value);
-      if (deadlineDate.getTime() <= Date.now()) {
-        return flagInvalidField(deadlineEl, 'Pickup deadline must be a future time today before 9:00 PM.', false);
-      }
 
       // No quantity or daily donation limits (50kg+ allowed — scam prevention uses OTP & post-delivery Trust Score)
       return true;
@@ -1502,7 +1507,7 @@
       const safePrep = (nowD.getHours() * 60 + nowD.getMinutes() > 16 * 60)
         ? todayAt(16, 0)
         : new Date(Date.now() - 45 * 60 * 1000);
-      const safeDeadline = todayAt(20, 30);
+      const safeDeadline = new Date(Date.now() + 2 * 3600000);
       const defaultPrep = toLocalInputValue(safePrep);
       prepTimeEl.value = defaultPrep;
       kitchenPrepEl.value = defaultPrep;
