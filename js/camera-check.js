@@ -134,7 +134,7 @@
       });
     });
 
-    function runRuleBasedAnalysis() {
+    async function runPixelAnalysis() {
       const prepIso = new Date(prepTimeEl.value).toISOString();
       const hoursElapsed = Math.max(0, (Date.now() - new Date(prepTimeEl.value).getTime()) / 3600000);
       const storage = storageEl.value;
@@ -142,69 +142,65 @@
       const look = lookEl.value;
       const taste = tasteEl.value;
 
-      let status = 'GREEN';
-      let headline = 'LIKELY FRESH';
-      let decision = 'Can be considered for Orphanage - Pending Human Verification';
-      let confidence = 89;
-
-      if (look === 'Fungus Visible' || look === 'Spoiled' || smell === 'Bad Smell' || taste === 'Sour') {
-        status = 'RED';
-        headline = 'NOT SUITABLE FOR HUMANS';
-        decision = 'DO NOT DONATE TO HUMANS.';
-        confidence = 91;
-      } else if (hoursElapsed > 6 && storage === 'Room Temp') {
-        status = 'YELLOW';
-        headline = 'USE WITH CAUTION';
-        decision = 'Not Recommended for Orphans. NGO verification needed.';
-        confidence = 85;
-      } else if (smell === 'Slightly Off' || look === 'Slightly Changed') {
-        status = 'YELLOW';
-        headline = 'USE WITH CAUTION';
-        decision = 'Not Recommended for Orphans. NGO verification needed.';
-        confidence = 84;
-      }
+      const px = await global.FoodWiseAnalyzer.analyzeImageSource(capturedImageData);
+      const r = px.reasons;
+      const humanUnsafe = (look === 'Fungus Visible' || look === 'Spoiled' || smell === 'Bad Smell' || taste === 'Sour');
+      const suitableBool = px.suitable && !humanUnsafe;
+      const status = (!suitableBool && px.status === 'GREEN') ? 'RED' : px.status;
+      const headline = suitableBool ? px.label : (humanUnsafe ? 'NOT SUITABLE FOR HUMANS' : px.label);
+      const decision = suitableBool
+        ? `Suitable for Orphanage (Score ${px.score}/100 - ${px.rank}). Pending Human Verification.`
+        : `Suitable for Orphanage: No (Score ${px.score}/100, Mould ${r.mouldSpots}/30). Divert to Animal Shelter / Compost.`;
 
       return {
         status,
         headline,
+        rank: px.rank,
+        suitable: suitableBool,
+        reasons: r,
+        reasonSummary: px.reasonSummary,
         decision,
-        confidence,
+        confidence: px.score,
+        score: px.score,
         hoursElapsed: hoursElapsed.toFixed(1),
         prepTime: prepIso,
         storage,
         smell,
         look,
         taste,
-        imageData: capturedImageData || 'images/fresh-1.jpg',
+        imageData: capturedImageData,
         checkedAt: new Date().toISOString()
       };
     }
 
     function renderAnalysisResult(res) {
       lastEvaluation = res;
-      const badgeCls = res.status === 'GREEN' ? 'badge-green' : res.status === 'YELLOW' ? 'badge-yellow' : 'badge-red';
-      const boxBorder = res.status === 'GREEN' ? '#16a34a' : res.status === 'YELLOW' ? '#eab308' : '#dc2626';
-      const boxBg = res.status === 'GREEN' ? '#f0fdf4' : res.status === 'YELLOW' ? '#fffbeb' : '#fef2f2';
-      const isRed = res.status === 'RED';
+      const score = Number(res.score != null ? res.score : res.confidence);
+      const r = res.reasons || { colourFreshness: 0, mouldSpots: 0, brightness: 0, textureDryness: 0 };
+      const isRed = res.status === 'RED' || !res.suitable;
+      const badgeCls = res.status === 'GREEN' && res.suitable ? 'badge-green' : res.status === 'YELLOW' ? 'badge-yellow' : 'badge-red';
+      const boxBorder = res.status === 'GREEN' && res.suitable ? '#16a34a' : res.status === 'YELLOW' ? '#eab308' : '#dc2626';
+      const boxBg = res.status === 'GREEN' && res.suitable ? '#f0fdf4' : res.status === 'YELLOW' ? '#fffbeb' : '#fef2f2';
 
       resultSlot.innerHTML = `
         <div class="card" style="border: 2px solid ${boxBorder}; background: ${boxBg};">
           <div class="card-header">
             <div>
               <span class="badge ${badgeCls}" style="font-size:0.86rem; padding:6px 14px;">${escapeHTML(res.headline)} (${escapeHTML(res.status)})</span>
-              <h2 style="font-size:1.12rem; margin-top:8px;">AI Checked with 2,27,790 Reference Photos. Result: ${escapeHTML(res.headline)} (${res.confidence}%)</h2>
+              <h2 style="font-size:1.12rem; margin-top:8px;">Pixel Freshness Score: ${score}/100 (${escapeHTML(res.rank || res.headline)}) &bull; Suitable for Orphan: ${res.suitable ? 'Yes' : 'No'}</h2>
               <p style="font-size:0.88rem; margin-top:4px; color:var(--text-secondary);">${escapeHTML(res.decision)}</p>
             </div>
           </div>
 
           <div class="breakdown-grid" style="margin-bottom:14px;">
-            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">VISUAL CHECK</div><strong>${escapeHTML(res.look)}</strong></div>
-            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">TIME ELAPSED</div><strong>${escapeHTML(res.hoursElapsed)}h</strong></div>
-            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">STORAGE</div><strong>${escapeHTML(res.storage)}</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">COLOUR FRESHNESS</div><strong>${r.colourFreshness}/30</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">MOULD SPOTS</div><strong>${r.mouldSpots}/30</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">BRIGHTNESS</div><strong>${r.brightness}/20</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.74rem; color:var(--text-muted);">TEXTURE / DRYNESS</div><strong>${r.textureDryness}/20</strong></div>
           </div>
 
           <div class="small-grey-disclaimer" style="margin-bottom:14px;">
-            AI is for reference. Final decision by Human Verification.
+            Measured from actual captured photo pixels (browser Canvas). Final decision by Human Verification.
           </div>
 
           <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
@@ -242,13 +238,23 @@
         showPopup('Please select Preparation Time.', 'Missing Input', 'error');
         return;
       }
+      if (!capturedImageData) {
+        showPopup('Please capture or upload a real food photo first.', 'Photo Required', 'warning');
+        return;
+      }
       analyzingOverlay.classList.add('active');
       analyzeBtn.disabled = true;
-      setTimeout(() => {
-        analyzingOverlay.classList.remove('active');
-        analyzeBtn.disabled = false;
-        renderAnalysisResult(runRuleBasedAnalysis());
-      }, 3000);
+      setTimeout(async () => {
+        try {
+          const result = await runPixelAnalysis();
+          renderAnalysisResult(result);
+        } catch (err) {
+          showPopup(err.message || 'Could not analyse photo pixels.', 'Analysis Error', 'error');
+        } finally {
+          analyzingOverlay.classList.remove('active');
+          analyzeBtn.disabled = false;
+        }
+      }, 900);
     });
 
     window.addEventListener('beforeunload', stopCameraStream);

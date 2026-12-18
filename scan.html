@@ -92,6 +92,7 @@
   <script src="firebase-config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/freshness-analyzer.js"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
@@ -163,44 +164,54 @@
         }
       }
 
-      function computeRanking() {
+      async function computeRanking() {
+        if (!capturedData) {
+          analysedEval = null;
+          submitBtn.disabled = true;
+          resBox.innerHTML = `<div class="alert alert-info">📷 <strong>Capture or upload a real food photo</strong> to measure real pixel freshness score (0–100).</div>`;
+          return null;
+        }
+
+        let px;
+        try {
+          px = await FoodWiseAnalyzer.analyzeImageSource(capturedData);
+        } catch (err) {
+          analysedEval = null;
+          submitBtn.disabled = true;
+          resBox.innerHTML = `<div class="alert alert-danger">Could not analyse photo pixels: ${FoodWiseApp.escapeHTML(err.message)}</div>`;
+          return null;
+        }
+
         const sm = smellEl.value;
         const lk = lookEl.value;
         const ts = tasteEl.value;
         const st = storageEl.value;
 
-        let score = 92;
-        if (st === 'Room Temp') score -= 8;
-        if (sm === 'Slightly Off') score -= 24;
-        if (lk === 'Slightly Changed') score -= 20;
-        if (lk === 'Spoiled' || sm === 'Bad Smell' || ts === 'Sour') score = 26;
-        if (lk === 'Fungus') score = 14;
-
-        let ranking = 'Excellent';
-        let status = 'GREEN';
-        let label = 'LIKELY FRESH';
-        let shortLabel = 'Fresh';
-        let suitableBool = true;
-        let suitableText = 'Yes';
-        let decision = 'Freshness Score ' + score + '/100 — Excellent — Suitable for Orphans (Pending Human Verification)';
-
-        if (score >= 85) {
-          ranking = 'Excellent'; status = 'GREEN'; suitableBool = true; suitableText = 'Yes';
-        } else if (score >= 70) {
-          ranking = 'Good'; status = 'GREEN'; suitableBool = true; suitableText = 'Yes';
-        } else if (score >= 45) {
-          ranking = 'Risky'; status = 'YELLOW'; label = 'USE WITH CAUTION'; shortLabel = 'Caution'; suitableBool = false; suitableText = 'No';
-          decision = 'Freshness Score ' + score + '/100 — Risky — Not Recommended for Orphans.';
-        } else {
-          ranking = 'Spoiled'; status = 'RED'; label = 'NOT SUITABLE FOR HUMANS'; shortLabel = 'Spoiled'; suitableBool = false; suitableText = 'No';
-          decision = 'Freshness Score ' + score + '/100 — Spoiled — DO NOT DONATE TO HUMANS.';
-        }
+        // Calculate score 0-100 ONLY from measured photo pixel values
+        const score = px.score;
+        const r = px.reasons;
+        const humanUnsafe = (lk === 'Fungus' || lk === 'Spoiled' || sm === 'Bad Smell' || ts === 'Sour');
+        const suitableBool = px.suitable && !humanUnsafe;
+        const suitableText = suitableBool ? 'Yes' : 'No (Divert to Animal Shelter / Compost)';
+        const status = (!suitableBool && px.status === 'GREEN') ? 'RED' : px.status;
+        const ranking = px.rank;
+        const label = px.label;
+        const decision = suitableBool
+          ? `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: Yes`
+          : `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: No. Divert to Animal Shelter / Compost.`;
 
         const cls = status === 'GREEN' ? 'alert-success' : status === 'YELLOW' ? 'alert-warning' : 'alert-danger';
         resBox.innerHTML = `
-          <div class="alert ${cls}" style="flex-direction:column; gap:4px;">
-            <div><strong>Freshness Score: ${score}/100 &bull; Rank: ${ranking}</strong></div>
-            <div>Suitable for Orphans: <strong>${suitableText}</strong></div>
+          <div class="alert ${cls}" style="flex-direction:column; gap:6px; align-items:flex-start;">
+            <div><strong>Freshness Score: ${score}/100 &bull; ${ranking}</strong></div>
+            <div>Suitable for Orphan: <strong>${suitableText}</strong></div>
+            <div style="font-size:0.82rem; line-height:1.45; margin-top:2px;">
+              • Colour freshness: <strong>${r.colourFreshness}/30</strong><br>
+              • Mould spots: <strong>${r.mouldSpots}/30</strong><br>
+              • Brightness: <strong>${r.brightness}/20</strong><br>
+              • Texture/dryness: <strong>${r.textureDryness}/20</strong><br>
+              <strong>Total = ${r.colourFreshness} + ${r.mouldSpots} + ${r.brightness} + ${r.textureDryness} = ${score}/100</strong>
+            </div>
           </div>
         `;
         analysedEval = {
@@ -208,22 +219,25 @@
           freshnessScore: score,
           ranking,
           suitable: suitableBool,
-          suitableForOrphans: suitableText,
+          suitableForOrphans: suitableBool ? 'Yes' : 'No',
+          reasons: r,
+          reasonSummary: px.reasonSummary,
           freshnessStatus: status,
           label,
-          shortLabel,
+          shortLabel: suitableBool ? 'Fresh' : (score >= 50 ? 'Dull' : 'Spoiled'),
           decision,
           smell: sm,
           look: lk,
           taste: ts,
           storage: st
         };
+        if (sessionId) submitBtn.disabled = false;
         return analysedEval;
       }
 
       openBtn.addEventListener('click', openBackCamera);
 
-      capBtn.addEventListener('click', () => {
+      capBtn.addEventListener('click', async () => {
         if (!videoEl.srcObject) return;
         const canvas = document.createElement('canvas');
         const w = videoEl.videoWidth || 640;
@@ -241,24 +255,30 @@
         lineEl.style.display = 'none';
         capBtn.disabled = true;
         retBtn.style.display = 'inline-flex';
-        computeRanking();
+        await computeRanking();
       });
 
       retBtn.addEventListener('click', () => {
         capturedData = '';
         analysedEval = null;
+        submitBtn.disabled = true;
+        computeRanking();
         openBackCamera();
       });
 
-      analyseBtn.addEventListener('click', () => {
-        computeRanking();
-        FoodWiseApp.showToast('Analysis Complete: ' + analysedEval.score + '/100 (' + analysedEval.ranking + ')');
+      analyseBtn.addEventListener('click', async () => {
+        const res = await computeRanking();
+        if (!res) {
+          FoodWiseApp.showPopup('Please capture or upload a food photo first.', 'Photo Required', 'warning');
+          return;
+        }
+        FoodWiseApp.showToast('Analysis Complete: ' + res.score + '/100 (' + res.ranking + ')');
       });
 
       fileEl.addEventListener('change', function () {
         const f = this.files && this.files[0];
         if (!f) return;
-        FoodWiseApp.readImageAsCompressedBase64(f, dataUrl => {
+        FoodWiseApp.readImageAsCompressedBase64(f, async dataUrl => {
           capturedData = dataUrl;
           stopCam();
           videoEl.style.display = 'none';
@@ -266,7 +286,7 @@
           imgEl.src = dataUrl;
           imgEl.style.display = 'block';
           retBtn.style.display = 'inline-flex';
-          computeRanking();
+          await computeRanking();
         });
       });
 
@@ -280,12 +300,17 @@
       }
 
       submitBtn.addEventListener('click', async () => {
-        const evalData = analysedEval || computeRanking();
-        // Send ONLY small compact data (no base64 photo / large fields)
+        const evalData = analysedEval || (await computeRanking());
+        if (!evalData) {
+          FoodWiseApp.showPopup('Please capture or upload a food photo first.', 'Photo Required', 'warning');
+          return;
+        }
+        // Send ONLY small compact data + reason points (no base64 photo / large fields)
         const payload = {
           score: Number(evalData.score),
           rank: String(evalData.ranking),
           suitable: Boolean(evalData.suitable),
+          reasons: evalData.reasons,
           status: 'completed',
           timestamp: Date.now()
         };

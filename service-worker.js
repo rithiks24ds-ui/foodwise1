@@ -2,7 +2,7 @@
    FoodWise — Service Worker for Offline PWA Support
    ========================================================================== */
 
-const CACHE_NAME = 'foodwise-pwa-v13';
+const CACHE_NAME = 'foodwise-pwa-v14';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -27,6 +27,7 @@ const APP_SHELL_ASSETS = [
   './js/i18n.js',
   './js/pincode.js',
   './js/app.js',
+  './js/freshness-analyzer.js',
   './js/donor.js',
   './js/camera-check.js',
   './js/receiver.js',

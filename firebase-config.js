@@ -64,17 +64,15 @@
     }
 
     var numericScore = Number(
-      payload && payload.score != null ? payload.score : 92
+      payload && payload.score != null ? payload.score : 0
     );
-    var isSuitable = (payload && typeof payload.suitable === 'boolean')
-      ? payload.suitable
-      : numericScore >= 70;
+    var isSuitable = Boolean(payload && payload.suitable);
     var rankText = String(
       (payload && payload.rank) ||
-      (numericScore >= 85 ? 'Excellent' : numericScore >= 70 ? 'Good' : numericScore >= 45 ? 'Risky' : 'Spoiled')
+      (numericScore >= 85 ? 'Excellent' : numericScore >= 70 ? 'Good' : numericScore >= 50 ? 'Fair / Dull' : 'Spoiled')
     );
 
-    // Send ONLY small compact fields — NEVER send base64 images or large data
+    // Send ONLY small compact fields + 4 reason points — NEVER send base64 images or large data
     var fbRecord = {
       score: numericScore,
       rank: rankText,
@@ -82,6 +80,14 @@
       status: 'completed',
       timestamp: Date.now()
     };
+    if (payload && payload.reasons) {
+      fbRecord.reasons = {
+        colourFreshness: Number(payload.reasons.colourFreshness || 0),
+        mouldSpots: Number(payload.reasons.mouldSpots || 0),
+        brightness: Number(payload.reasons.brightness || 0),
+        textureDryness: Number(payload.reasons.textureDryness || 0)
+      };
+    }
 
     var payloadSize = JSON.stringify(fbRecord).length;
     var writeStartMs = Date.now();

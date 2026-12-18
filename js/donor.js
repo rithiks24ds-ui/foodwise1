@@ -934,7 +934,7 @@
       });
     });
 
-    function runStep2RuleEngine() {
+    async function runStep2PixelAnalysis() {
       const prepIso = new Date(prepTimeEl.value).toISOString();
       const hoursElapsed = Math.max(0, (Date.now() - new Date(prepTimeEl.value).getTime()) / 3600000);
       const storage = storageEl.value;
@@ -942,68 +942,71 @@
       const look = lookEl.value;
       const taste = tasteEl.value;
 
-      let status = 'GREEN';
-      let label = 'LIKELY FRESH';
-      let decision = 'Can be considered for Orphanage - Pending Human Verification';
-      let confidence = 89;
-
-      if (look === 'Fungus' || look === 'Spoiled' || smell === 'Bad Smell' || taste === 'Sour') {
-        status = 'RED';
-        label = 'NOT SUITABLE FOR HUMANS';
-        decision = 'DO NOT DONATE TO HUMANS.';
-        confidence = 91;
-      } else if (hoursElapsed > 6 && storage === 'Room Temp') {
-        status = 'YELLOW';
-        label = 'USE WITH CAUTION';
-        decision = 'Not Recommended for Orphans. NGO verification needed.';
-        confidence = 85;
-      } else if (smell === 'Slightly Off' || look === 'Slightly Changed') {
-        status = 'YELLOW';
-        label = 'USE WITH CAUTION';
-        decision = 'Not Recommended for Orphans. NGO verification needed.';
-        confidence = 84;
-      }
+      const px = await global.FoodWiseAnalyzer.analyzeImageSource(currentImageData);
+      const r = px.reasons;
+      const score = px.score;
+      const humanUnsafe = (look === 'Fungus' || look === 'Spoiled' || smell === 'Bad Smell' || taste === 'Sour');
+      const suitableBool = px.suitable && !humanUnsafe;
+      const status = (!suitableBool && px.status === 'GREEN') ? 'RED' : px.status;
+      const label = suitableBool
+        ? px.label
+        : (humanUnsafe ? 'HUMAN CHECK UNSAFE — DIVERT' : px.label);
+      const decision = suitableBool
+        ? `Suitable for Orphan: Yes (Score ${score}/100 - ${px.rank}). Pending Human Verification.`
+        : `Suitable for Orphan: No (Score ${score}/100, Mould ${r.mouldSpots}/30). Divert to Animal Shelter / Compost.`;
 
       return {
         status,
         label,
         headline: label,
+        rank: px.rank,
+        suitable: suitableBool,
+        reasons: r,
+        reasonSummary: px.reasonSummary,
         decision,
-        confidence,
+        confidence: score,
+        score,
         prepTime: prepIso,
         hoursElapsed: hoursElapsed.toFixed(1),
         storage,
         smell,
         look,
         taste,
-        imageData: currentImageData || getDefaultCategoryImage(categoryEl.value),
+        imageData: currentImageData,
         checkedAt: new Date().toISOString()
       };
     }
 
     function renderStep2Result(res) {
       currentAiEvaluation = res;
-      const isRed = res.status === 'RED';
-      const badgeCls = res.status === 'GREEN' ? 'badge-green' : res.status === 'YELLOW' ? 'badge-yellow' : 'badge-red';
-      const boxBorder = res.status === 'GREEN' ? '#16a34a' : res.status === 'YELLOW' ? '#eab308' : '#dc2626';
-      const boxBg = res.status === 'GREEN' ? '#f0fdf4' : res.status === 'YELLOW' ? '#fffbeb' : '#fef2f2';
+      const score = Number(res.score != null ? res.score : res.confidence);
+      const r = res.reasons || { colourFreshness: 0, mouldSpots: 0, brightness: 0, textureDryness: 0 };
+      const isSuitable = typeof res.suitable === 'boolean' ? res.suitable : (res.status !== 'RED' && score >= 70 && r.mouldSpots >= 18);
+      const isRed = res.status === 'RED' || !isSuitable;
+      const badgeCls = res.status === 'GREEN' && isSuitable ? 'badge-green' : res.status === 'YELLOW' ? 'badge-yellow' : 'badge-red';
+      const boxBorder = res.status === 'GREEN' && isSuitable ? '#16a34a' : res.status === 'YELLOW' ? '#eab308' : '#dc2626';
+      const boxBg = res.status === 'GREEN' && isSuitable ? '#f0fdf4' : res.status === 'YELLOW' ? '#fffbeb' : '#fef2f2';
 
       aiResultBox.innerHTML = `
         <div class="card" style="border:2px solid ${boxBorder}; background:${boxBg};">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
               <span class="badge ${badgeCls}" style="font-size:0.86rem; padding:6px 12px;">${escapeHTML(res.status)} = ${escapeHTML(res.label)}</span>
-              <h3 style="margin-top:8px; font-size:1.06rem;">AI Checked with 2,27,790 Reference Photos. Result: ${escapeHTML(res.label)} (${res.confidence}%)</h3>
+              <h3 style="margin-top:8px; font-size:1.06rem;">Pixel Freshness Score: ${score}/100 (${escapeHTML(res.rank || res.label)}) &bull; Suitable for Orphan: ${isSuitable ? 'Yes' : 'No'}</h3>
               <p style="font-size:0.88rem; margin-top:4px; color:var(--text-secondary);">${escapeHTML(res.decision)}</p>
             </div>
           </div>
           <div class="breakdown-grid" style="margin-bottom:12px;">
-            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">VISUAL</div><strong>${escapeHTML(res.look)}</strong></div>
-            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">TIME</div><strong>${escapeHTML(res.hoursElapsed)}h old</strong></div>
-            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">STORAGE</div><strong>${escapeHTML(res.storage)}</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">COLOUR FRESHNESS</div><strong>${r.colourFreshness}/30</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">MOULD SPOTS</div><strong>${r.mouldSpots}/30</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">BRIGHTNESS</div><strong>${r.brightness}/20</strong></div>
+            <div class="breakdown-item"><div style="font-size:0.72rem; color:var(--text-muted);">TEXTURE / DRYNESS</div><strong>${r.textureDryness}/20</strong></div>
+          </div>
+          <div style="font-size:0.82rem; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">
+            Total = ${r.colourFreshness} + ${r.mouldSpots} + ${r.brightness} + ${r.textureDryness} = ${score}/100
           </div>
           <div class="small-grey-disclaimer">
-            AI is for reference. Final decision by Human Verification.
+            Measured from actual captured photo pixels (browser Canvas). Final decision by Human Verification.
           </div>
         </div>
       `;
@@ -1026,7 +1029,7 @@
     }
 
     humanSafeChk.addEventListener('change', () => {
-      if (!currentAiEvaluation || currentAiEvaluation.status === 'RED') {
+      if (!currentAiEvaluation || !currentAiEvaluation.suitable || currentAiEvaluation.status === 'RED') {
         submitBtn.disabled = true;
         return;
       }
@@ -1038,13 +1041,23 @@
         showPopup('Please enter Preparation Time.', 'Validation Error', 'error');
         return;
       }
+      if (!currentImageData) {
+        showPopup('Please capture or upload a real food photo first.', 'Photo Required', 'warning');
+        return;
+      }
       analyzingOverlayEl.classList.add('active');
       analyzeBtn.disabled = true;
-      setTimeout(() => {
-        analyzingOverlayEl.classList.remove('active');
-        analyzeBtn.disabled = false;
-        renderStep2Result(runStep2RuleEngine());
-      }, 3000);
+      setTimeout(async () => {
+        try {
+          const result = await runStep2PixelAnalysis();
+          renderStep2Result(result);
+        } catch (err) {
+          showPopup(err.message || 'Could not analyse photo pixels.', 'Analysis Error', 'error');
+        } finally {
+          analyzingOverlayEl.classList.remove('active');
+          analyzeBtn.disabled = false;
+        }
+      }, 900);
     });
 
     function validateTimeRules() {
@@ -1133,8 +1146,8 @@
       const finalImg = currentImageData || getDefaultCategoryImage(category);
       const evalRes = currentAiEvaluation;
       const finalAi = evalRes
-        ? `AI Checked with 2,27,790 Reference Photos. Result: ${evalRes.label} (${evalRes.confidence}%)`
-        : `AI Checked with 2,27,790 Reference Photos. Result: LIKELY FRESH (88%)`;
+        ? `Pixel Freshness Score: ${evalRes.score != null ? evalRes.score : evalRes.confidence}/100 (${evalRes.rank || evalRes.label})${evalRes.reasonSummary ? ' | ' + evalRes.reasonSummary : ''}`
+        : `Human Checked Donation (No automated pixel scan attached)`;
 
       const pickupOtp = editingDon && editingDon.pickupOtp
         ? editingDon.pickupOtp
@@ -1603,17 +1616,29 @@
       if (data.look) lookEl.value = data.look;
       if (data.taste) tasteEl.value = data.taste;
 
-      const score = Number(data.score != null ? data.score : (data.freshnessScore || 92));
-      const ranking = data.rank || data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 45 ? 'Risky' : 'Spoiled');
-      const isSuitable = typeof data.suitable === 'boolean' ? data.suitable : (score >= 70);
+      const score = Number(data.score != null ? data.score : 0);
+      const ranking = data.rank || data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Fair / Dull' : 'Spoiled');
+      const reasonsObj = data.reasons || {
+        colourFreshness: 0,
+        mouldSpots: 0,
+        brightness: 0,
+        textureDryness: 0
+      };
+      const isSuitable = typeof data.suitable === 'boolean' ? data.suitable : (score >= 70 && reasonsObj.mouldSpots >= 18);
       const suitableYesNo = isSuitable ? 'Yes' : 'No';
-      const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (score >= 45 ? 'YELLOW' : 'RED'));
+      const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (score >= 50 ? 'YELLOW' : 'RED'));
+      const reasonSummary = `Colour freshness: ${reasonsObj.colourFreshness}/30, Mould spots: ${reasonsObj.mouldSpots}/30, Brightness: ${reasonsObj.brightness}/20, Texture/dryness: ${reasonsObj.textureDryness}/20`;
 
       const evalObj = {
         status: evalStatus,
-        label: data.label || (isSuitable ? 'LIKELY FRESH' : (score >= 45 ? 'USE WITH CAUTION' : 'NOT SUITABLE FOR HUMANS')),
-        decision: data.decision || `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: ${suitableYesNo}`,
+        rank: ranking,
+        suitable: isSuitable,
+        reasons: reasonsObj,
+        reasonSummary,
+        label: data.label || (isSuitable ? 'LIKELY FRESH' : (score >= 50 ? 'OLD / DULL FOOD' : 'NOT SUITABLE FOR HUMANS')),
+        decision: data.decision || `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: ${suitableYesNo}${reasonsObj ? ' | ' + reasonSummary : ''}`,
         confidence: score,
+        score: score,
         hoursElapsed: '1.0',
         storage: storageEl.value,
         look: lookEl.value,
@@ -1624,7 +1649,7 @@
       };
       renderStep2Result(evalObj);
 
-      const summaryMsg = `Scan Completed - Freshness ${score}/100 - Suitable for Orphan Donation: ${suitableYesNo}`;
+      const summaryMsg = `Scan Completed - Freshness ${score}/100 (${ranking}) - Suitable for Orphan Donation: ${suitableYesNo}`;
       if (mobileScanBanner) {
         mobileScanBanner.style.display = 'flex';
         mobileScanBanner.innerHTML = `<span>📱</span><div><strong>${escapeHTML(summaryMsg)}</strong></div>`;
