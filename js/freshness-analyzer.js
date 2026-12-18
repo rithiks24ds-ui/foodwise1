@@ -106,31 +106,55 @@
     var edgeSharpness = edgeSum / n;
 
     // 1. Colour freshness (0-30)
-    var satPts = Math.min(18, avgSat * 42);
-    var vibPts = Math.min(12, vibR * 25);
-    var dullPen = Math.min(14, Math.max(0, dullR - 0.24) * 20);
-    var mouldColPen = Math.min(8, Math.max(0, mouldR - 0.05) * 45);
+    var satPts = Math.min(19, avgSat * 46);
+    var vibPts = Math.min(13, vibR * 28);
+    var dullPen = Math.min(15, Math.max(0, dullR - 0.24) * 20);
+    var mouldColPen = Math.min(9, Math.max(0, mouldR - 0.05) * 48);
     var colourFreshness = clampInt(satPts + vibPts - dullPen - mouldColPen, 0, 30);
 
     // 2. Mould spots (0-30)
-    var mouldPen = Math.max(0, mouldR - 0.025) * 145;
-    var brownPen = Math.max(0, brownR - 0.06) * 75;
+    var mouldPen = Math.max(0, mouldR - 0.032) * 145;
+    var brownPen = Math.max(0, brownR - 0.065) * 75;
     var darkSpoilPen = Math.max(0, darkR - 0.28) * 35;
     var mouldSpots = clampInt(30 - mouldPen - brownPen - darkSpoilPen, 0, 30);
 
-    // 3. Brightness (0-20)
-    var lumaDist = avgY < 95 ? (95 - avgY) / 95 : (avgY > 190 ? (avgY - 190) / 65 : 0);
-    var darkBrightPen = Math.max(0, darkR - 0.25) * 22;
-    var muddyBrightPen = Math.max(0, dullR - 0.16) * 14 + Math.max(0, mouldR - 0.06) * 30;
-    var brightness = clampInt(20 - lumaDist * 14 - darkBrightPen - muddyBrightPen, 0, 20);
+    // 3. Brightness (0-20) — 19-20/20 only when photo is truly bright AND sharp/clear
+    var lumaDist = avgY < 110 ? (110 - avgY) / 110 : (avgY > 175 ? (avgY - 175) / 80 : 0);
+    var brightBase = 17;
+    var clarityLightBonus = (avgY >= 125 && avgY <= 172 && darkR < 0.12 && dullR < 0.12)
+      ? Math.min(2, Math.max(0, (edgeSharpness - 12) / 6))
+      : 0;
+    var darkBrightPen = Math.max(0, darkR - 0.15) * 18;
+    var muddyBrightPen = Math.max(0, dullR - 0.25) * 12 + Math.max(0, mouldR - 0.05) * 30;
+    var brightness = clampInt(brightBase + clarityLightBonus - lumaDist * 11 - darkBrightPen - muddyBrightPen, 0, 20);
 
-    // 4. Texture / dryness & blur (0-20)
-    var sharpPts = edgeSharpness >= 16 ? 11 : (edgeSharpness >= 6 ? 5 + (edgeSharpness - 6) * 0.6 : edgeSharpness * 0.8);
-    var shinePts = (shineR >= 0.02 && shineR <= 0.22)
-      ? 9
-      : (shineR < 0.02 ? 5 + (shineR / 0.02) * 4 : Math.max(4, 9 - (shineR - 0.22) * 15));
-    var drySpoilPen = Math.max(0, dullR - 0.14) * 18 + Math.max(0, mouldR - 0.06) * 42;
+    // 4. Texture / dryness & blur (0-20) — max 19 unless ultra crisp texture + natural shine
+    var sharpPts = edgeSharpness >= 28
+      ? 11
+      : (edgeSharpness >= 8 ? 5 + (edgeSharpness - 8) * 0.27 : edgeSharpness * 0.625);
+    var shinePts = (shineR >= 0.08 && shineR <= 0.18 && dullR < 0.09)
+      ? 8
+      : (shineR >= 0.03 && shineR <= 0.22
+          ? 7
+          : (shineR < 0.03 ? 5 + (shineR / 0.03) * 2 : Math.max(3, 7 - (shineR - 0.22) * 15)));
+    var drySpoilPen = Math.max(0, dullR - 0.22) * 12 + Math.max(0, mouldR - 0.05) * 42;
     var textureDryness = clampInt(sharpPts + shinePts - drySpoilPen, 0, 20);
+
+    // Calibration guard: if Colour freshness < 18/30, final score cannot exceed 84
+    // (adjust secondary buckets so reason points still add up exactly to final score)
+    if (colourFreshness < 18 && (colourFreshness + mouldSpots + brightness + textureDryness) > 84) {
+      var excess = (colourFreshness + mouldSpots + brightness + textureDryness) - 84;
+      var cutTex = Math.min(excess, Math.max(0, textureDryness - 8));
+      textureDryness -= cutTex;
+      excess -= cutTex;
+      var cutBri = Math.min(excess, Math.max(0, brightness - 8));
+      brightness -= cutBri;
+      excess -= cutBri;
+      if (excess > 0) {
+        var cutMld = Math.min(excess, mouldSpots);
+        mouldSpots -= cutMld;
+      }
+    }
 
     // Total MUST equal sum of measured reason buckets (0-100)
     var score = colourFreshness + mouldSpots + brightness + textureDryness;
@@ -139,7 +163,7 @@
     var rank = 'Spoiled';
     var status = 'RED';
     var label = 'NOT SUITABLE FOR HUMANS';
-    if (score >= 85) {
+    if (score >= 85 && colourFreshness >= 18) {
       rank = 'Excellent';
       status = 'GREEN';
       label = 'FRESH BRIGHT FOOD';
