@@ -1574,21 +1574,19 @@
     let stopScanListener = null;
 
     function buildFullMobileScannerUrl(sessionCode) {
-      const origin = window.location.origin;
-      const path = window.location.pathname || '';
-      if (window.location.protocol === 'file:' || !origin || origin === 'null') {
-        return new URL('../camera-mobile.html?session=' + encodeURIComponent(sessionCode), window.location.href).href;
-      }
-      const basePath = path.replace(/donor\/add-donation\.html.*$/i, '').replace(/index\.html.*$/i, '');
-      const cleanBase = basePath.endsWith('/') ? basePath : basePath + '/';
-      return origin + cleanBase + 'camera-mobile.html?session=' + encodeURIComponent(sessionCode);
+      return new URL('../scan.html?session=' + encodeURIComponent(sessionCode), window.location.href).href;
     }
 
     function applyMobileScanPayload(data) {
-      if (!data) return;
+      if (!data || data.status !== 'completed') return;
+      console.log('[FoodWise Laptop] Applying completed mobile scan payload:', data);
       if (stopScanListener) { stopScanListener(); stopScanListener = null; }
       closeModal('mobile-qr-modal');
       if (FoodWiseApp.playNotificationChime) FoodWiseApp.playNotificationChime();
+
+      if (data.foodName && !foodNameEl.value.trim()) {
+        foodNameEl.value = String(data.foodName).trim();
+      }
 
       const photoVal = data.foodPhotoResult || data.imageData || 'images/fresh-1.jpg';
       currentImageData = photoVal.startsWith('data:') ? photoVal : photoVal.replace(/^\.\.\//, '');
@@ -1600,14 +1598,16 @@
       if (data.look) lookEl.value = data.look;
       if (data.taste) tasteEl.value = data.taste;
 
-      const score = Number(data.freshnessScore || data.confidence || 89);
+      const score = Number(data.score != null ? data.score : (data.freshnessScore || 92));
       const ranking = data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 45 ? 'Risky' : 'Spoiled');
-      const suitable = data.suitableForOrphans || (score >= 70 ? 'Yes' : 'No');
+      const isSuitable = typeof data.suitable === 'boolean' ? data.suitable : (score >= 70);
+      const suitableYesNo = isSuitable ? 'Yes' : 'No';
+      const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (score >= 45 ? 'YELLOW' : 'RED'));
 
       const evalObj = {
-        status: data.status || 'GREEN',
-        label: data.label || 'LIKELY FRESH',
-        decision: data.decision || `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: ${suitable}`,
+        status: evalStatus,
+        label: data.label || (isSuitable ? 'LIKELY FRESH' : (score >= 45 ? 'USE WITH CAUTION' : 'NOT SUITABLE FOR HUMANS')),
+        decision: data.decision || `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: ${suitableYesNo}`,
         confidence: score,
         hoursElapsed: '1.0',
         storage: storageEl.value,
@@ -1619,12 +1619,12 @@
       };
       renderStep2Result(evalObj);
 
-      const summaryMsg = `📱 Mobile Scan Received! Freshness Ranking: ${score}/100 - ${ranking} - Suitable for Orphans: ${suitable}`;
+      const summaryMsg = `Scan Completed - Freshness ${score}/100 - Suitable for Orphan Donation: ${suitableYesNo}`;
       if (mobileScanBanner) {
         mobileScanBanner.style.display = 'flex';
         mobileScanBanner.innerHTML = `<span>📱</span><div><strong>${escapeHTML(summaryMsg)}</strong></div>`;
       }
-      showPopup(summaryMsg, 'Mobile Scan Received', score >= 70 ? 'success' : 'warning');
+      showPopup(summaryMsg, 'Scan Completed', isSuitable ? 'success' : 'warning');
     }
 
     if (mobileQrBtn) {
@@ -1638,7 +1638,12 @@
         }
 
         const sessionCode = 'FW' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        try { localStorage.setItem('foodwise_scan_session', sessionCode); } catch (e) {}
         const fullUrl = buildFullMobileScannerUrl(sessionCode);
+        console.log('[FoodWise Laptop] Generated sessionId:', sessionCode);
+        console.log('[FoodWise Laptop] Saved in localStorage key foodwise_scan_session:', sessionCode);
+        console.log('[FoodWise Laptop] QR URL:', fullUrl);
+
         const qrBody = document.getElementById('mobile-qr-body');
         qrBody.innerHTML = `
           <div style="margin-bottom:10px;"><span class="badge badge-green">Session ID: ${escapeHTML(sessionCode)}</span></div>
@@ -1676,7 +1681,9 @@
 
         if (stopScanListener) stopScanListener();
         if (global.FoodWiseFirebase) {
-          stopScanListener = global.FoodWiseFirebase.listenMobileScan(sessionCode, applyMobileScanPayload);
+          stopScanListener = global.FoodWiseFirebase.listenMobileScan(sessionCode, applyMobileScanPayload, err => {
+            showPopup('Firebase Listen Error: ' + ((err && err.message) || err), 'Firebase Sync Error', 'error');
+          });
         }
       });
     }
