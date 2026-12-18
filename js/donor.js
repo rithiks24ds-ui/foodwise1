@@ -1595,66 +1595,119 @@
       return new URL('../scan.html?session=' + encodeURIComponent(sessionCode), window.location.href).href;
     }
 
+    const LAPTOP_CACHE_VERSION = (global.FoodWiseFirebase && global.FoodWiseFirebase.cacheVersion) || 'foodwise-pwa-v16';
+
+    function appendQrDebugLog(source, message, payload) {
+      const box = document.getElementById('qr-listener-debug');
+      if (!box) return;
+      const t = new Date().toLocaleTimeString('en-IN', { hour12: true });
+      let jsonLine = '';
+      if (payload != null) {
+        try { jsonLine = ' | data: ' + JSON.stringify(payload); } catch (e) {}
+      }
+      const line = document.createElement('div');
+      line.style.borderTop = '1px solid rgba(148,163,184,0.22)';
+      line.style.padding = '3px 0';
+      line.textContent = `[${t}] [${source}] ${message}${jsonLine}`;
+      box.appendChild(line);
+      while (box.children.length > 8) {
+        box.removeChild(box.firstChild);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
     function applyMobileScanPayload(data) {
-      if (!data || data.status !== 'completed') return;
-      console.log('[FoodWise Laptop] Applying completed mobile scan payload:', data);
+      if (!data) {
+        appendQrDebugLog('popup', 'Blocked: data is empty/null', null);
+        return;
+      }
+      const statusNorm = String(data.status || '').trim().toLowerCase();
+      if (statusNorm !== 'completed') {
+        const why = `Popup not shown: status="${String(data.status || '')}" (expected "completed")`;
+        console.warn('[FoodWise Laptop]', why, data);
+        appendQrDebugLog('popup', why, data);
+        return;
+      }
+
+      // Stop onValue listener + 2s polling and close waiting modal immediately
       if (stopScanListener) { stopScanListener(); stopScanListener = null; }
       closeModal('mobile-qr-modal');
-      if (FoodWiseApp.playNotificationChime) FoodWiseApp.playNotificationChime();
 
-      if (data.foodName && !foodNameEl.value.trim()) {
-        foodNameEl.value = String(data.foodName).trim();
-      }
-
-      const photoVal = data.foodPhotoResult || data.imageData || getDefaultCategoryImage(categoryEl.value);
-      currentImageData = photoVal.startsWith('data:') ? photoVal : photoVal.replace(/^\.\.\//, '');
-      camPlaceholderEl.style.display = 'none';
-      camImgEl.src = resolveAssetPath(currentImageData);
-      camImgEl.style.display = 'block';
-      if (data.storage) storageEl.value = data.storage;
-      if (data.smell) smellEl.value = data.smell;
-      if (data.look) lookEl.value = data.look;
-      if (data.taste) tasteEl.value = data.taste;
-
-      const score = Number(data.score != null ? data.score : 0);
-      const ranking = data.rank || data.ranking || (score >= 85 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Fair / Dull' : 'Spoiled');
-      const reasonsObj = data.reasons || {
-        colourFreshness: 0,
-        mouldSpots: 0,
-        brightness: 0,
-        textureDryness: 0
-      };
-      const isSuitable = typeof data.suitable === 'boolean' ? data.suitable : (score >= 70 && reasonsObj.mouldSpots >= 18);
+      const rawScore = data.score != null && data.score !== '' ? data.score : data.freshnessScore;
+      const score = Number(rawScore);
+      const safeScore = Number.isNaN(score) ? 0 : score;
+      const ranking = data.rank || data.ranking || (safeScore >= 85 ? 'Excellent' : safeScore >= 70 ? 'Good' : safeScore >= 50 ? 'Fair / Dull' : 'Spoiled');
+      const isSuitable = typeof data.suitable === 'boolean'
+        ? data.suitable
+        : (String(data.suitable).toLowerCase() === 'true'
+            ? true
+            : (String(data.suitable).toLowerCase() === 'false' ? false : safeScore >= 70));
       const suitableYesNo = isSuitable ? 'Yes' : 'No';
-      const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (score >= 50 ? 'YELLOW' : 'RED'));
-      const reasonSummary = `Colour freshness: ${reasonsObj.colourFreshness}/30, Mould spots: ${reasonsObj.mouldSpots}/30, Brightness: ${reasonsObj.brightness}/20, Texture/dryness: ${reasonsObj.textureDryness}/20`;
+      const summaryMsg = `Scan Completed - Freshness ${safeScore}/100 - Suitable for Orphan Donation: ${suitableYesNo}`;
 
-      const evalObj = {
-        status: evalStatus,
-        rank: ranking,
-        suitable: isSuitable,
-        reasons: reasonsObj,
-        reasonSummary,
-        label: data.label || (isSuitable ? 'LIKELY FRESH' : (score >= 50 ? 'OLD / DULL FOOD' : 'NOT SUITABLE FOR HUMANS')),
-        decision: data.decision || `Freshness Score ${score}/100 — ${ranking} — Suitable for Orphans: ${suitableYesNo}${reasonsObj ? ' | ' + reasonSummary : ''}`,
-        confidence: score,
-        score: score,
-        hoursElapsed: '1.0',
-        storage: storageEl.value,
-        look: lookEl.value,
-        smell: smellEl.value,
-        taste: tasteEl.value,
-        prepTime: new Date(kitchenPrepEl.value || Date.now()).toISOString(),
-        imageData: currentImageData
-      };
-      renderStep2Result(evalObj);
-
-      const summaryMsg = `Scan Completed - Freshness ${score}/100 (${ranking}) - Suitable for Orphan Donation: ${suitableYesNo}`;
-      if (mobileScanBanner) {
-        mobileScanBanner.style.display = 'flex';
-        mobileScanBanner.innerHTML = `<span>📱</span><div><strong>${escapeHTML(summaryMsg)}</strong></div>`;
-      }
+      console.log('[FoodWise Laptop] Showing popup:', summaryMsg, data);
+      if (FoodWiseApp.playNotificationChime) FoodWiseApp.playNotificationChime();
       showPopup(summaryMsg, 'Scan Completed', isSuitable ? 'success' : 'warning');
+
+      try {
+        if (data.foodName && !foodNameEl.value.trim()) {
+          foodNameEl.value = String(data.foodName).trim();
+        }
+
+        const photoVal = data.foodPhotoResult || data.imageData || getDefaultCategoryImage(categoryEl.value);
+        currentImageData = photoVal.startsWith('data:') ? photoVal : photoVal.replace(/^\.\.\//, '');
+        camPlaceholderEl.style.display = 'none';
+        camImgEl.src = resolveAssetPath(currentImageData);
+        camImgEl.style.display = 'block';
+        if (data.storage) storageEl.value = data.storage;
+        if (data.smell) smellEl.value = data.smell;
+        if (data.look) lookEl.value = data.look;
+        if (data.taste) tasteEl.value = data.taste;
+
+        const reasonsObj = (data.reasons && typeof data.reasons === 'object') ? data.reasons : {
+          colourFreshness: Number(data.colourFreshness || 0),
+          mouldSpots: Number(data.mouldSpots || 0),
+          brightness: Number(data.brightness || 0),
+          textureDryness: Number(data.textureDryness || 0)
+        };
+        const evalStatus = data.freshnessStatus || (isSuitable ? 'GREEN' : (safeScore >= 50 ? 'YELLOW' : 'RED'));
+        const hasReasonPts = (reasonsObj.colourFreshness + reasonsObj.mouldSpots + reasonsObj.brightness + reasonsObj.textureDryness) > 0;
+        const reasonSummary = hasReasonPts
+          ? `Colour freshness: ${reasonsObj.colourFreshness}/30, Mould spots: ${reasonsObj.mouldSpots}/30, Brightness: ${reasonsObj.brightness}/20, Texture/dryness: ${reasonsObj.textureDryness}/20`
+          : `Synced Score: ${safeScore}/100 (${ranking})`;
+
+        let safePrepIso = new Date().toISOString();
+        try {
+          if (kitchenPrepEl.value) safePrepIso = new Date(kitchenPrepEl.value).toISOString();
+        } catch (e) {}
+
+        const evalObj = {
+          status: evalStatus,
+          rank: ranking,
+          suitable: isSuitable,
+          reasons: reasonsObj,
+          reasonSummary,
+          label: data.label || (isSuitable ? 'LIKELY FRESH' : (safeScore >= 50 ? 'OLD / DULL FOOD' : 'NOT SUITABLE FOR HUMANS')),
+          decision: data.decision || `Freshness Score ${safeScore}/100 — ${ranking} — Suitable for Orphans: ${suitableYesNo}${hasReasonPts ? ' | ' + reasonSummary : ''}`,
+          confidence: safeScore,
+          score: safeScore,
+          hoursElapsed: '1.0',
+          storage: storageEl.value,
+          look: lookEl.value,
+          smell: smellEl.value,
+          taste: tasteEl.value,
+          prepTime: safePrepIso,
+          imageData: currentImageData
+        };
+        renderStep2Result(evalObj);
+
+        if (mobileScanBanner) {
+          mobileScanBanner.style.display = 'flex';
+          mobileScanBanner.innerHTML = `<span>📱</span><div><strong>${escapeHTML(summaryMsg)}</strong></div>`;
+        }
+      } catch (renderErr) {
+        console.error('[FoodWise Laptop] Step 2 UI update warning after popup:', renderErr);
+      }
     }
 
     if (mobileQrBtn) {
@@ -1667,18 +1720,22 @@
           );
         }
 
-        const sessionCode = 'FW' + Math.random().toString(36).slice(2, 6).toUpperCase();
-        try { localStorage.setItem('foodwise_scan_session', sessionCode); } catch (e) {}
-        const fullUrl = buildFullMobileScannerUrl(sessionCode);
-        console.log('[FoodWise Laptop] Generated sessionId:', sessionCode);
-        console.log('[FoodWise Laptop] Saved in localStorage key foodwise_scan_session:', sessionCode);
+        const activeSessionId = 'FW' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        try { localStorage.setItem('foodwise_scan_session', activeSessionId); } catch (e) {}
+        const fullUrl = buildFullMobileScannerUrl(activeSessionId);
+        console.log('[FoodWise Laptop] Generated activeSessionId:', activeSessionId);
+        console.log('[FoodWise Laptop] Saved in localStorage key foodwise_scan_session:', activeSessionId);
         console.log('[FoodWise Laptop] QR URL:', fullUrl);
+        console.log('[FoodWise Laptop] Cache Version:', LAPTOP_CACHE_VERSION);
 
         const qrBody = document.getElementById('mobile-qr-body');
         qrBody.innerHTML = `
-          <div style="margin-bottom:10px;"><span class="badge badge-green">Session ID: ${escapeHTML(sessionCode)}</span></div>
+          <div style="margin-bottom:10px;"><span class="badge badge-green">Session ID: ${escapeHTML(activeSessionId)}</span></div>
           <div id="fw-real-qrcode-box" style="display:inline-block; padding:12px; background:#ffffff; border:3px solid #16a34a; border-radius:16px; margin:0 auto;"></div>
-          <div style="font-size:0.86rem; color:var(--text-secondary); margin:12px 0;">
+          <div style="margin-top:10px; font-size:0.84rem; font-weight:700; color:var(--green-800);">
+            Session ID: <span id="qr-visible-session-id">${escapeHTML(activeSessionId)}</span> &bull; Cache: <span id="qr-cache-version">${escapeHTML(LAPTOP_CACHE_VERSION)}</span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-secondary); margin:8px 0 10px;">
             Point your mobile phone camera at this QR code to open the live food scanner, then click <strong>Submit Scan to Laptop</strong>.
           </div>
           <div style="font-size:0.75rem; word-break:break-all; background:var(--bg-light); padding:8px; border-radius:8px; margin-bottom:10px; color:var(--text-secondary);">
@@ -1687,12 +1744,23 @@
           <a href="${escapeHTML(fullUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-block" style="margin-bottom:10px; white-space:normal;">
             📱 Open Mobile Camera Page
           </a>
-          <div class="alert alert-info" style="font-size:0.82rem; text-align:left;">
+          <div class="alert alert-info" style="font-size:0.82rem; text-align:left; margin-bottom:10px;">
             <span>⏳</span>
-            <div>Waiting for scan from mobile phone...</div>
+            <div>Waiting for scan from mobile phone... (Listening via Firebase onValue + 2s get() polling)</div>
+          </div>
+          <div id="qr-listener-debug" style="text-align:left; font-family:monospace; font-size:0.72rem; background:#0f172a; color:#cbd5e1; border-radius:10px; padding:8px 10px; max-height:130px; overflow-y:auto;">
+            <div style="color:#86efac; font-weight:700;">Listener Debug • scanSessions/${escapeHTML(activeSessionId)} • ${escapeHTML(LAPTOP_CACHE_VERSION)}</div>
           </div>
         `;
         setupModalCloseHandlers();
+        document.querySelectorAll('[data-close-modal="mobile-qr-modal"]').forEach(btn => {
+          if (!btn.dataset.stopBound) {
+            btn.dataset.stopBound = '1';
+            btn.addEventListener('click', () => {
+              if (stopScanListener) { stopScanListener(); stopScanListener = null; }
+            });
+          }
+        });
         openModal('mobile-qr-modal');
 
         const qrTarget = document.getElementById('fw-real-qrcode-box');
@@ -1709,11 +1777,18 @@
           qrTarget.innerHTML = `<div style="padding:16px; font-weight:700; color:#dc2626;">Connect internet to load QRCode generator library.</div>`;
         }
 
-        if (stopScanListener) stopScanListener();
+        if (stopScanListener) { stopScanListener(); stopScanListener = null; }
         if (global.FoodWiseFirebase) {
-          stopScanListener = global.FoodWiseFirebase.listenMobileScan(sessionCode, applyMobileScanPayload, err => {
-            showPopup('Firebase Listen Error: ' + ((err && err.message) || err), 'Firebase Sync Error', 'error');
-          });
+          stopScanListener = global.FoodWiseFirebase.listenMobileScan(
+            activeSessionId,
+            applyMobileScanPayload,
+            err => {
+              const errMsg = ((err && err.code) ? err.code + ': ' : '') + ((err && err.message) || err);
+              appendQrDebugLog('error', errMsg, null);
+              showPopup('Firebase Listen Error: ' + errMsg, 'Firebase Sync Error', 'error');
+            },
+            appendQrDebugLog
+          );
         }
       });
     }

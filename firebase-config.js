@@ -130,7 +130,7 @@
     }
   }
 
-  function listenMobileScan(sessionId, onScanReceived, onListenError) {
+  function listenMobileScan(sessionId, onScanReceived, onListenError, onDebugLog) {
     var cleanId = String(sessionId || '').trim();
     if (!cleanId || typeof onScanReceived !== 'function') return function () {};
 
@@ -139,42 +139,100 @@
     console.log('[FoodWise Laptop] sessionId:', cleanId);
     console.log('[FoodWise Laptop] Firebase path:', path);
 
-    if (!db) {
-      if (typeof onListenError === 'function') {
-        onListenError(new Error('Firebase Realtime Database SDK not loaded.'));
+    function emitDebug(source, msg, payload) {
+      if (typeof onDebugLog === 'function') {
+        try { onDebugLog(source, msg, payload); } catch (e) {}
       }
+    }
+
+    if (!db) {
+      var noDbErr = new Error('Firebase Realtime Database SDK not loaded.');
+      emitDebug('init', 'Error: Firebase Realtime Database SDK not loaded.', null);
+      if (typeof onListenError === 'function') onListenError(noDbErr);
       return function () {};
     }
 
     var settled = false;
+    var pollTimer = null;
     var fbRef = db.ref(path);
 
     function cleanup() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
       try { fbRef.off('value', handleValue); } catch (e) {}
+      console.log('[FoodWise Laptop] Stopped onValue listener and 2s polling for', path);
+    }
+
+    function evaluateSnapshot(sourceLabel, snap) {
+      if (settled) return;
+      var val = snap && typeof snap.val === 'function' ? snap.val() : null;
+      console.log('[FoodWise Laptop][' + sourceLabel + '] received data:', val, '| time:', new Date().toISOString());
+
+      if (!val) {
+        emitDebug(sourceLabel, 'Waiting... (no data yet at ' + path + ')', null);
+        return;
+      }
+
+      var statusNorm = String(val.status || '').trim().toLowerCase();
+      if (statusNorm !== 'completed') {
+        var skipReason = 'Data received, popup NOT shown: status is "' + String(val.status || 'missing') + '" (expected "completed")';
+        console.warn('[FoodWise Laptop][' + sourceLabel + ']', skipReason, val);
+        emitDebug(sourceLabel, skipReason, val);
+        return;
+      }
+
+      // Accept score as number or string, suitable true/false; do NOT block if rank or reasons missing
+      var rawScore = val.score != null && val.score !== '' ? val.score : val.freshnessScore;
+      var parsedScore = Number(rawScore);
+      if (rawScore == null || rawScore === '' || Number.isNaN(parsedScore)) {
+        var badScoreReason = 'Data received, popup NOT shown: invalid or missing score (' + String(rawScore) + ')';
+        console.warn('[FoodWise Laptop][' + sourceLabel + ']', badScoreReason, val);
+        emitDebug(sourceLabel, badScoreReason, val);
+        return;
+      }
+
+      emitDebug(sourceLabel, 'Completed data received! Showing popup (score ' + parsedScore + ')...', val);
+      settled = true;
+      cleanup();
+      onScanReceived(val);
     }
 
     function handleValue(snap) {
-      var val = snap.val();
-      console.log('[FoodWise Laptop] onValue listener received data:', val, '| time:', new Date().toISOString());
-      if (!settled && val && val.status === 'completed') {
-        settled = true;
-        cleanup();
-        onScanReceived(val);
-      }
+      evaluateSnapshot('onValue', snap);
     }
 
     function handleError(err) {
       var errCode = (err && err.code) ? String(err.code) : 'FIREBASE_LISTEN_ERROR';
       var errMsg = (err && err.message) ? String(err.message) : String(err);
-      console.error('[FoodWise Laptop] onValue error:', errCode + ': ' + errMsg, err);
+      var fullErr = errCode + ': ' + errMsg;
+      console.error('[FoodWise Laptop] onValue error:', fullErr, err);
+      emitDebug('onValue error', fullErr, null);
       if (typeof onListenError === 'function') onListenError(err);
     }
 
+    emitDebug('init', 'Started onValue() + 2s get() polling for ' + path, null);
     fbRef.on('value', handleValue, handleError);
+
+    // 2-second get() polling fallback in case WebSocket onValue does not fire in Incognito/network
+    pollTimer = setInterval(function () {
+      if (settled) return;
+      var readPromise = typeof fbRef.get === 'function' ? fbRef.get() : fbRef.once('value');
+      readPromise.then(function (snap) {
+        evaluateSnapshot('poll get()', snap);
+      }).catch(function (err) {
+        var errMsg = ((err && err.code) ? err.code + ': ' : '') + ((err && err.message) || String(err));
+        console.error('[FoodWise Laptop][poll get()] error:', errMsg, err);
+        emitDebug('poll get() error', errMsg, null);
+      });
+    }, 2000);
+
     return cleanup;
   }
 
   global.FoodWiseFirebase = {
+    cacheVersion: 'foodwise-pwa-v16',
     isConfigured: isConfigured,
     writeMobileScan: writeMobileScan,
     listenMobileScan: listenMobileScan
